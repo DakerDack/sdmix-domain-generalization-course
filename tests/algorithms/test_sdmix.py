@@ -14,6 +14,7 @@ from src.algorithms.sdmix import (METHODS, class_radii, large_margin_loss,
                                   mixed_loss, pair_indices, semantic_weights)
 from src.models.cnn import ActivityCNN
 from src.training.run import read_config, train_source
+from src.training.predict import evaluate_checkpoint
 
 
 torch.set_num_threads(2)
@@ -172,6 +173,23 @@ class TrainingTests(unittest.TestCase):
                 self.assertTrue((out / 'best.pt').is_file())
                 self.assertTrue((out / 'result.json').is_file())
                 self.assertGreater(a['resource']['parameters'], 0)
+                # Synthetic target bundle tests inference only; no real target is opened.
+                target = Path(tmp) / (method + '-target.npz')
+                np.savez(target, X=np.zeros((3, 3, 64), dtype=np.float32),
+                         y=np.array([0, 1, 5], dtype=np.int64),
+                         subject_id=np.array(['pamap2:mock'] * 3), dataset_id=np.array('pamap2'))
+                freeze = {'status': 'FROZEN', 'training_config': cfg, 'seeds': [7, 17, 27],
+                          'directions': ['uci_har_to_pamap2', 'pamap2_to_uci_har']}
+                metrics = evaluate_checkpoint(out / 'best.pt', target, freeze)
+                self.assertEqual(metrics['overall']['windows'], 3)
+                self.assertEqual(metrics['target_dataset'], 'pamap2')
+                bad = copy.deepcopy(freeze)
+                bad['training_config']['epochs'] = 2
+                with self.assertRaises(ValueError):
+                    evaluate_checkpoint(out / 'best.pt', target, bad)
+                freeze['status'] = 'DRAFT'
+                with self.assertRaises(ValueError):
+                    evaluate_checkpoint(out / 'best.pt', target, freeze)
 
     def test_target_split_and_tampered_frozen_data_config_are_rejected(self):
         cfg = read_config(Path('configs/experiments/stage_b_pilot.v1.json'))

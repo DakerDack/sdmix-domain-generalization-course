@@ -24,7 +24,8 @@ from src.models.cnn import ActivityCNN
 
 
 def read_config(path):
-    return json.loads(path.read_text(encoding='utf-8'))
+    record = json.loads(path.read_text(encoding='utf-8'))
+    return record.get('training_config', record)
 
 
 def validate_config(cfg):
@@ -75,6 +76,15 @@ def train_source(direction, method, seed, cfg, output, *, source_root=None, sour
     source = load_source(direction, source_root=source_root) if source is None else source
     if source.access.direction != direction:
         raise PermissionError('Source object belongs to a different direction')
+    archive = None
+    if source_root is None:
+        manifest = Path('artifacts/data_manifest/stage_a_audit') / (source.access.source + '_archive.json')
+        if manifest.exists():
+            saved = read_config(manifest)['outer']
+            archive = digest(Path(saved['path']))
+            reference = read_config(Path('artifacts/baselines/stage_a_rf_v1') / (direction + '.json'))
+            if archive['sha256'] != reference['provenance']['source_archive']['sha256']:
+                raise ValueError('Source archive differs from G1 audited data')
     normalizer = source.fit_normalizer()
     train = normalizer.apply(source.partition(TRAIN))
     valid = normalizer.apply(source.partition(VALID))
@@ -160,6 +170,7 @@ def train_source(direction, method, seed, cfg, output, *, source_root=None, sour
               'started_utc': started, 'direction': direction, 'method': method, 'seed': seed,
               'config': cfg, 'config_sha256': hashlib.sha256(json.dumps(cfg, sort_keys=True).encode()).hexdigest(),
               'provenance': provenance(), 'data_config': digest(Path(cfg['data_config'])),
+              'source_archive_recomputed': archive,
               'source_summary': {'train_shape': list(x.shape), 'validation_shape': list(xv.shape),
                                  'train_domains': len(users), 'validation_domains': len(by_subject)},
               'normalization': checkpoint['normalization'], 'best': best, 'by_source_subject': by_subject,

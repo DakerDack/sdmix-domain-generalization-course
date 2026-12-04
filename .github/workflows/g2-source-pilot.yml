@@ -42,8 +42,8 @@ jobs:
       - name: Verify math, gradients, source isolation, and end-to-end training
         run: |
           set -euo pipefail
-          python -m coverage run --source=src.models.cnn,src.algorithms.sdmix,src.training.run -m unittest discover -s tests/algorithms -p 'test_*.py' -v 2>&1 | tee artifacts/pilot/ci/tests.txt
-          python -m coverage report -m > artifacts/pilot/ci/coverage.txt
+          python -m coverage run --source=src.models.cnn,src.algorithms.sdmix,src.training.run,src.training.predict -m unittest discover -s tests/algorithms -p 'test_*.py' -v 2>&1 | tee artifacts/pilot/ci/tests.txt
+          python -m coverage report --fail-under=80 -m > artifacts/pilot/ci/coverage.txt
           python -m unittest discover -s tests/data -p 'test_*.py' -v > artifacts/pilot/ci/data-tests.txt 2>&1
           python scripts/validate_scaffold.py > artifacts/pilot/ci/scaffold.txt
       - name: Acquire only this job's source release and run frozen pilot
