@@ -3,6 +3,8 @@
 > 《智能网络与计算》大作业，指南题目 **07｜语义判别 Mixup 的跨域活动识别**。
 > **状态：G0 文档与工程框架已准备；数据下载、模型训练、论文复现和实验指标尚未完成。**
 
+G0 本地检查与发布阻塞记录见 [`docs/g0_acceptance.md`](docs/g0_acceptance.md)。GitHub 创建与推送尚未执行：当前环境未安装或登录 GitHub CLI。只有解除阻塞并由接收者独立确认后，才完成正式交接。
+
 ## 项目目标
 
 在不利用目标测试域标签进行模型开发的前提下，基于两个公开数据集完成 Semantic-Discriminative Mixup (SDMix) 的可靠复现、域泛化比较、实质性扩展、消融实验与统计分析，并形成三位成员独立的大报告及一份团队答辩 PPT。目标是完整达到课程评分标准；不预先承诺任何性能提升或评分。
@@ -60,9 +62,26 @@
 
 ```bash
 python scripts/validate_scaffold.py
+python -m unittest discover -s tests -p 'test_g0.py' -v
 ```
 
 > 本仓库**现在没有**完整的数据下载、深度学习训练或模型测试实现。请不要把上述验证命令描述为“SDMix 复现通过”。
+
+## 仓库发布与阶段 A 入口
+
+指定公开仓库为 `DakerDack/sdmix-domain-generalization-course`。先在本机安装 GitHub CLI，并用 `gh auth login --hostname github.com` 登录 DakerDack；不要将令牌写入项目文件或聊天。运行以上 G0 检查，人工审阅 `git status` 和 `git diff --cached`，提交全部待发布修改后，使用以下任一脚本：
+
+```powershell
+powershell -NoProfile -File scripts/publish_with_gh.ps1
+```
+
+```bash
+bash scripts/publish_with_gh.sh
+```
+
+脚本只发布已提交的干净 `main`，复用已存在的公开仓库，仅在确认仓库不存在时创建；遇到其他远端历史导致的推送冲突会停止，不强推。现有私有仓库须先审阅其内容，不自动公开。
+
+发布成功后，成员 A 按最终 Commit SHA 在新工作树运行 G0 检查并确认接收，再依 [`tasks/stage_A.md`](tasks/stage_A.md) 开始阶段 A。G1 前不得进入 B，G2 前不得进入 C。
 
 ## 来源
 
