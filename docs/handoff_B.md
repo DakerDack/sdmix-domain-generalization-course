@@ -108,7 +108,11 @@ python -m src.training.predict --checkpoint artifacts/results/checkpoints/g2_v1/
 
 先提交回归测试 `f626b62a197616e8623e099f6a36ac62283be774`，在 [run 47332644844](https://github.com/DakerDack/sdmix-domain-generalization-course/actions/runs/47332644844) 两个独立 CPU job 中均复现预期失败（17 测试，拒绝门禁的 7 个子情况 ERROR、CUDA SKIP 1），失败日志永久保留为 [red_tests_47332644844.txt](../artifacts/pilot/g2_review_fix/red_tests_47332644844.txt)，不是隐藏的失败。修复后新增测试还检查：批准不能代替配置冻结，批准不能绕过源域选择契约和代码哈希，命令行用当前待审核配置被拒且不生成结果，获批合成配置可走通既有整合路径。测试中的批准仅为内存对象，实际目标文件读取次数为零。
 
-本地 G0 框架检查、4 组 G0 单测和 20 项 G1 数据测试已重跑通过，日志存于 [local_scaffold.txt](../artifacts/pilot/g2_review_fix/local_scaffold.txt)、[local_g0_tests.txt](../artifacts/pilot/g2_review_fix/local_g0_tests.txt)、[local_g1_tests.txt](../artifacts/pilot/g2_review_fix/local_g1_tests.txt)。本机 PyTorch 安装仍未成功，算法与评测门禁的真实依赖验证使用原已声明的干净云端 CPU 环境。修复后 CI 的最终运行号及计数随本轮验收证据补充，不将预期通过写为已通过。
+本地 G0 框架检查、4 组 G0 单测和 20 项 G1 数据测试已重跑通过，日志存于 [local_scaffold.txt](../artifacts/pilot/g2_review_fix/local_scaffold.txt)、[local_g0_tests.txt](../artifacts/pilot/g2_review_fix/local_g0_tests.txt)、[local_g1_tests.txt](../artifacts/pilot/g2_review_fix/local_g1_tests.txt)。本机 PyTorch 安装仍未成功，算法与评测门禁的真实依赖验证使用原已声明的干净云端 CPU 环境。
+
+修复实现提交 `e3f8e7d9c85cd07695f0442ec71848c5509ec1c6` 的 [G2 回归 run 47333565721](https://github.com/DakerDack/sdmix-domain-generalization-course/actions/runs/47333565721) 三个 job 全部 success；[G0 run 47333565809](https://github.com/DakerDack/sdmix-domain-generalization-course/actions/runs/47333565809) success。两个独立 CPU runner 均验证：19 项算法/训练/门禁测试，18 PASS、1 CUDA SKIP；其中 7 项批准门禁测试全部 PASS，包含命令行拒绝和仅合成数据的获批路径；20 项 G1 数据测试全部 PASS；覆盖率 85%（323 行中 273 行覆盖）。CI 按未修改的预实验配置重跑两个源任务共 16 组，并重跑作者有界 DSADS 核验，均通过，未依据新分数重选方法或修改参数。源验证分数的重跑不构成真实目标评测。
+
+本轮 [verification.json](../artifacts/pilot/g2_review_fix/verification.json) 保存红/绿提交和运行号、归档 SHA256、状态、限制和新/旧配置摘要；[证据校验清单](../artifacts/pilot/g2_review_fix/evidence.sha256) 对本轮日志逐文件固定，[hash_and_preservation_check.txt](../artifacts/pilot/g2_review_fix/hash_and_preservation_check.txt) 记录配置只更新代码绑定、代码哈希一致以及 G1/算法/原实验和历史证据未改的核查。此后仅归档说明的提交不改变上述科学实现，最新 PR head 的 CI 状态以 PR Checks 为准。
 
 ### G2 七项逐项核查（正式批准仍待负责人）
 
