@@ -92,4 +92,10 @@ python -m src.training.predict --checkpoint artifacts/results/checkpoints/g2_v1/
 
 ## 最终验证记录
 
-补充 CI 的实际状态、覆盖率和版本将在审核前写入本节；当前保持 G2 待审核。
+最终科学实现检出点为 `23c1bf5b035e64cf0fc96802eaa6ec310ce0eb36`。[最终 G2 CI run 47329699017](https://github.com/DakerDack/sdmix-domain-generalization-course/actions/runs/47329699017) 的两个源任务及 DSADS 任务全部 success；[G0 run 47329698996](https://github.com/DakerDack/sdmix-domain-generalization-course/actions/runs/47329698996) 通过。算法/整合/冻结配置/合成推理共 12 项测试：11 通过、1 项 CUDA SKIP；纳入推理模块后覆盖率为 83%（321 行中 268 行覆盖）。G1 20 项测试及本地 G0 四组测试通过。G1 科学代码、配置、既有数据/结果归档与 `g1-data-v1` 逐文件保持不变。
+
+正式配置原始文件 SHA256：`22806c6bdfdb85c34eb97bcae3786b0cbe0a04a5b3814c495432ea0f127b23c5`。源预实验配置原始文件 SHA256：`54abd58ec057716a96c3846883ec09b6d48560769b960c2115ddc113824d78df`。结果 JSON 的 `config_sha256` 则是排序 JSON 的规范化摘要，两者用途不同。最终日志、三份下载包指纹、实际 checkout SHA、各方法源数据重算指纹与复测对比保留在 [最终技术验证摘要](../artifacts/pilot/stage_b_v1/final_verification/summary.json)，同目录有逐文件校验清单。
+
+独立重跑的 PAMAP2 八个方法三项指标均与首轮一致；UCI-HAR 的最大 Macro-F1 差为 0.0170853（1.7085 个百分点，出现在 SDMix），部分其他方法也有变化。训练配置、直接依赖版本、源训练归一化统计相同，原算法/骨干实现未改；尚未定位跨 runner 数值分歧的根因，不声称逐值可复现。两次结果均保留，扩展选择仍依据预声明的首次源预实验，未因重跑重新挑选。正式方法比较须在每个方向的同一参考机器上运行全部方法/种子，保留 CPU 型号与 PyTorch 后端信息，报告三种子方差；不能把单种子分差解释为稳定增益。完整论文成绩、GPU 一致性与实际目标评测仍未运行。
+
+**技术材料已完成，G2 正式批准和成员 B 独立接收仍为 PENDING。** 本轮没有代替成员 B 签收，没有合并 PR #2 或创建 G2 标签，没有进入阶段 C。
