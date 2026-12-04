@@ -77,14 +77,16 @@ def train_source(direction, method, seed, cfg, output, *, source_root=None, sour
     if source.access.direction != direction:
         raise PermissionError('Source object belongs to a different direction')
     archive = None
-    if source_root is None:
+    default_root = Path('data/raw') / source.access.source / 'extracted' / source.access.root.name
+    if source_root is None and source.access.root == default_root.resolve():
         manifest = Path('artifacts/data_manifest/stage_a_audit') / (source.access.source + '_archive.json')
-        if manifest.exists():
-            saved = read_config(manifest)['outer']
-            archive = digest(Path(saved['path']))
-            reference = read_config(Path('artifacts/baselines/stage_a_rf_v1') / (direction + '.json'))
-            if archive['sha256'] != reference['provenance']['source_archive']['sha256']:
-                raise ValueError('Source archive differs from G1 audited data')
+        if not manifest.exists():
+            raise ValueError('Acquire and verify the source archive before training')
+        saved = read_config(manifest)['outer']
+        archive = digest(Path(saved['path']))
+        reference = read_config(Path('artifacts/baselines/stage_a_rf_v1') / (direction + '.json'))
+        if archive['sha256'] != reference['provenance']['source_archive']['sha256']:
+            raise ValueError('Source archive differs from G1 audited data')
     normalizer = source.fit_normalizer()
     train = normalizer.apply(source.partition(TRAIN))
     valid = normalizer.apply(source.partition(VALID))
@@ -200,7 +202,7 @@ def main():
         for seed in cfg['seeds']:
             output = args.output / args.direction / method / str(seed)
             try:
-                train_source(args.direction, method, seed, cfg, output, source=source)
+                train_source(args.direction, method, seed, cfg, output, source=source, source_root=args.source_root)
             except Exception as error:
                 write_json(output / 'failure.json', {'status': 'FAILED', 'error': str(error),
                                                      'type': type(error).__name__, 'target_accessed': False})

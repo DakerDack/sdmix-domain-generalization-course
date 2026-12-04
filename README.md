@@ -1,11 +1,13 @@
 # SDMix 跨域活动识别：研究复现与扩展（课程大作业）
 
 > 《智能网络与计算》大作业，指南题目 **07｜语义判别 Mixup 的跨域活动识别**。
-> **状态：G0、G1 已通过，负责人已批准阶段 A 交接并合并 PR #1；G1 冻结版本为 `g1-data-v1`。阶段 B、SDMix、扩展和目标域正式评测尚未开展。**
+> **状态：G0、G1 已通过，G1 冻结版本为 `g1-data-v1`。阶段 B 已实现统一算法及 A/B 扩展，并完成真实源域预实验；G2 待审核，阶段 C 和正式目标评测尚未启动。**
 
 公开仓库：[DakerDack/sdmix-domain-generalization-course](https://github.com/DakerDack/sdmix-domain-generalization-course)。G0 检查、真实发布与失败记录见 [`docs/g0_acceptance.md`](docs/g0_acceptance.md)。成员 A 应先独立 checkout 并运行 G0 检查，再确认接收。
 
 阶段 A 的真实交付与复现入口见 [`docs/handoff_A.md`](docs/handoff_A.md)；独立运行、数据/配置指纹、G1 逐项意见和失败记录见 [`docs/g1_acceptance.md`](docs/g1_acceptance.md)。审核 PR 为 [#1](https://github.com/DakerDack/sdmix-domain-generalization-course/pull/1)。
+
+阶段 B 的方法、负结果、正式配置和接收命令见 [`docs/method_spec.md`](docs/method_spec.md)、[`docs/handoff_B.md`](docs/handoff_B.md)；审核草稿为 [PR #2](https://github.com/DakerDack/sdmix-domain-generalization-course/pull/2)。源域结果不能当作跨数据集目标成绩。
 
 经负责人批准，2026-12-04 对提交邮箱元数据做了定向历史清理。文件、科学代码、配置和实验结果保持不变，相关提交 SHA 已更新；从新克隆复现 RF 前，先按 [`docs/privacy_rewrite.md`](docs/privacy_rewrite.md) 设置历史流水线 SHA 的兼容别名。旧 PR/缓存的服务端清理状态也记录在该文档中。
 
@@ -52,8 +54,8 @@
 ├─ templates/                     交接、实验记录、个人分析模板
 ├─ configs/protocol.v1.json       当前协议草案（尚须 G0/G1 验证）
 ├─ scripts/validate_scaffold.py   验证文档骨架完整性
-├─ src/                           阶段 A 数据与 RF；阶段 B 深度模型尚未实现
-├─ tests/                         G0 与阶段 A 测试；阶段 B 测试尚未实现
+├─ src/                           阶段 A 数据/RF；阶段 B 模型、算法与训练接口
+├─ tests/                         G0、数据/防泄漏与算法/整合测试
 ├─ original/                      原作者代码的获取说明，不重新分发
 ├─ data/                          原始数据（不提交 Git）
 ├─ artifacts/                     正式结果（默认不提交大型文件）
@@ -69,7 +71,7 @@ python scripts/validate_scaffold.py
 python -m unittest discover -s tests -p 'test_g0.py' -v
 ```
 
-> 上述 G0 命令不运行数据或模型。阶段 A 已提供真实数据下载、预处理和源域 RF 基线；使用 Python 3.13 与 `configs/data/requirements-audit.txt` 的固定依赖，按交接文档运行。深度模型和正式跨数据集测试仍未实现，不能称为“SDMix 复现通过”。
+> 上述 G0 命令不运行数据或模型。阶段 A 的数据与 RF 命令见 A 交接；阶段 B 的固定 CPU 环境、算法测试和真实源域训练命令见 B 交接。DSADS 已完成官方原包重建的有限步作者训练核验；完整论文准确率与正式跨数据集目标测试仍为 NOT RUN。
 
 ## 仓库发布与阶段 A 入口
 

@@ -149,6 +149,18 @@ class LossTests(unittest.TestCase):
 
 
 class TrainingTests(unittest.TestCase):
+    def test_final_release_pins_code_seeds_and_inference_contract(self):
+        import hashlib
+        path = Path('configs/experiments/stage_b_final.v1.json')
+        release = json.loads(path.read_text())
+        cfg = read_config(path)
+        self.assertEqual(cfg['seeds'], [7, 17, 27])
+        self.assertEqual(cfg['epochs'], 20)
+        self.assertEqual(len(cfg['methods']), 8)
+        self.assertEqual(release['target_contract']['stage_b_real_target_evaluations'], 0)
+        for item in release['code']:
+            self.assertEqual(hashlib.sha256(Path(item['path']).read_bytes()).hexdigest(), item['sha256'])
+
     def fixture(self, root):
         import sys
         sys.path.insert(0, str(Path('tests/data').resolve()))
