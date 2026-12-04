@@ -1,6 +1,8 @@
 # 阶段 A 交接记录
 
-> **Stage A 主协议、源域数据流水线和 RF 基线均已实跑。G1 待负责人独立复现并验收。**
+> **Stage A 主协议、源域数据流水线和 RF 基线均已实跑，独立 G1 复现已通过；正式批准与合并待负责人最终审核。**
+
+接收复核记录见 [g1_acceptance.md](g1_acceptance.md)。原始交付提交为 `603f4102afbbff96027a620f39e06bf84b74b547`；独立 [run 47315355469](https://github.com/DakerDack/sdmix-domain-generalization-course/actions/runs/47315355469) 重跑两条真实数据/RF 路径，与本交接记录的全部已发布指标一致。此补充不代替负责人的正式批准。
 > 记录日期为 2026-12-04（Asia/Shanghai）。当前分支为 `stage-a`，审计开始时的基准提交为 `2bbee4005597d34464581b7cc8f5262484ae4dfd`。交付提交以检出后执行 `git rev-parse HEAD` 为准。候选配置 `configs/protocol.v1.json` 的 SHA256 为 `bdc3169ce38e84a3ddb17165775c2cc699e88ba5ad1dda9964200ce6dd5d1e49`。
 
 ## 执行结果与复现命令
@@ -10,7 +12,7 @@ G0 已由接收方审核。[仓库验收记录](g0_acceptance.md)保留。初始
 PowerShell 在项目根目录执行：
 
 ```powershell
-python -m venv .venv
+py -3.13 -m venv .venv
 $stagePython = '.\.venv\Scripts\python.exe'
 & $stagePython -m pip --isolated install --index-url https://pypi.org/simple --no-cache-dir -r configs/data/requirements-audit.txt
 & $stagePython -m pip check

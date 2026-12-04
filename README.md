@@ -1,9 +1,11 @@
 # SDMix 跨域活动识别：研究复现与扩展（课程大作业）
 
 > 《智能网络与计算》大作业，指南题目 **07｜语义判别 Mixup 的跨域活动识别**。
-> **状态：公开仓库已建立，G0 检查通过；数据下载、模型训练、论文复现和实验指标尚未完成。**
+> **状态：G0 已通过；阶段 A 数据流水线与源域 RF 已完成独立复现，G1 待负责人正式批准。SDMix、扩展和目标域正式评测尚未开展。**
 
 公开仓库：[DakerDack/sdmix-domain-generalization-course](https://github.com/DakerDack/sdmix-domain-generalization-course)。G0 检查、真实发布与失败记录见 [`docs/g0_acceptance.md`](docs/g0_acceptance.md)。成员 A 应先独立 checkout 并运行 G0 检查，再确认接收。
+
+阶段 A 的真实交付与复现入口见 [`docs/handoff_A.md`](docs/handoff_A.md)；独立运行、数据/配置指纹、G1 逐项意见和失败记录见 [`docs/g1_acceptance.md`](docs/g1_acceptance.md)。审核 PR 为 [#1](https://github.com/DakerDack/sdmix-domain-generalization-course/pull/1)。
 
 ## 项目目标
 
@@ -48,8 +50,8 @@
 ├─ templates/                     交接、实验记录、个人分析模板
 ├─ configs/protocol.v1.json       当前协议草案（尚须 G0/G1 验证）
 ├─ scripts/validate_scaffold.py   验证文档骨架完整性
-├─ src/                           阶段 A/B 实现代码（当前尚未实现）
-├─ tests/                         阶段 A/B 实际单测（当前尚未实现）
+├─ src/                           阶段 A 数据与 RF；阶段 B 深度模型尚未实现
+├─ tests/                         G0 与阶段 A 测试；阶段 B 测试尚未实现
 ├─ original/                      原作者代码的获取说明，不重新分发
 ├─ data/                          原始数据（不提交 Git）
 ├─ artifacts/                     正式结果（默认不提交大型文件）
@@ -65,7 +67,7 @@ python scripts/validate_scaffold.py
 python -m unittest discover -s tests -p 'test_g0.py' -v
 ```
 
-> 本仓库**现在没有**完整的数据下载、深度学习训练或模型测试实现。请不要把上述验证命令描述为“SDMix 复现通过”。
+> 上述 G0 命令不运行数据或模型。阶段 A 已提供真实数据下载、预处理和源域 RF 基线；使用 Python 3.13 与 `configs/data/requirements-audit.txt` 的固定依赖，按交接文档运行。深度模型和正式跨数据集测试仍未实现，不能称为“SDMix 复现通过”。
 
 ## 仓库发布与阶段 A 入口
 
