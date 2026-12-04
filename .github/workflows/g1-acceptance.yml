@@ -1,0 +1,120 @@
+name: G1 independent Stage A acceptance
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - 'src/data/**'
+      - 'src/baselines/**'
+      - 'configs/data/**'
+      - 'configs/protocol.v1.json'
+      - 'tests/data/**'
+      - '.github/workflows/g1-acceptance.yml'
+permissions:
+  contents: read
+jobs:
+  reproduce:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13.7'
+      - name: Prepare pinned environment and preserve submitted references
+        run: |
+          set -euo pipefail
+          mkdir -p artifacts/g1_review .g1-reference
+          cp artifacts/baselines/stage_a_rf_v1/*.json .g1-reference/
+          python -m pip --isolated install --index-url https://pypi.org/simple -r configs/data/requirements-audit.txt 2>&1 | tee artifacts/g1_review/environment.txt
+          python -m pip check 2>&1 | tee -a artifacts/g1_review/environment.txt
+          python -m pip freeze > artifacts/g1_review/environment.lock.txt
+      - name: Run source isolation and pipeline unit tests
+        run: |
+          set -euo pipefail
+          python scripts/validate_scaffold.py 2>&1 | tee artifacts/g1_review/scaffold.txt
+          python -m unittest discover -s tests/data -p 'test_*.py' -v 2>&1 | tee artifacts/g1_review/data_tests.txt
+      - name: Acquire official archives and check recorded fingerprints
+        run: |
+          set -euo pipefail
+          python -u -m src.data.acquire uci_har 2>&1 | tee artifacts/g1_review/acquire_uci_har.txt
+          python -u -m src.data.acquire pamap2 2>&1 | tee artifacts/g1_review/acquire_pamap2.txt
+          python - <<'PY'
+          from pathlib import Path
+          import json
+          for path in Path('.g1-reference').glob('*.json'):
+              reference = json.loads(path.read_text())
+              dataset = reference['source_dataset']
+              actual = json.loads(Path(f'artifacts/data_manifest/stage_a_audit/{dataset}_archive.json').read_text())['outer']
+              expected = reference['provenance']['source_archive']
+              assert actual['sha256'] == expected['sha256'] and actual['bytes'] == expected['bytes'], dataset
+          print('PASS: both official archive SHA256 values match the submitted data versions.')
+          PY
+      - name: Audit records, fields, units and activity coverage
+        run: |
+          set -euo pipefail
+          python -u -m src.data.audit 2>&1 | tee artifacts/g1_review/data_audit.txt
+      - name: Reproduce source batches, normalization, LOSO and RF baselines
+        run: |
+          set -euo pipefail
+          for direction in uci_har_to_pamap2 pamap2_to_uci_har; do
+            python -u -m src.data.smoke "$direction" --batch-size 16 2>&1 | tee "artifacts/g1_review/${direction}_smoke.txt"
+            python -u -m src.baselines.rf_audit "$direction" 2>&1 | tee "artifacts/g1_review/${direction}_audit.txt"
+            python -u -m src.baselines.rf "$direction" 2>&1 | tee "artifacts/g1_review/${direction}_rf.txt"
+          done
+      - name: Compare independent results and export small audit summary
+        run: |
+          set -euo pipefail
+          python - <<'PY'
+          from pathlib import Path
+          import hashlib, json, math, platform, subprocess
+          summary = {'status': 'PASS', 'checkout_sha': subprocess.check_output(['git', 'rev-parse', 'HEAD'], text=True).strip(),
+                     'python': platform.python_version(), 'platform': platform.platform(),
+                     'scope': 'source-only Stage A reproduction; target-domain evaluation NOT RUN', 'directions': {}}
+          for path in Path('.g1-reference').glob('*.json'):
+              reference = json.loads(path.read_text())
+              direction = reference['direction']
+              actual_path = Path('artifacts/baselines/stage_a_rf_v1') / path.name
+              actual = json.loads(actual_path.read_text())
+              assert actual['status'] == 'PASS' and actual['selected'] == reference['selected']
+              assert [r['seed'] for r in actual['outer']['runs']] == [7, 17, 27]
+              for key in ('train_feature_shape', 'validation_feature_shape'):
+                  assert actual['outer'][key] == reference['outer'][key]
+              for entry in reference['provenance']['rf_code'] + [reference['provenance'][k] for k in ('rf_config', 'pipeline_config', 'label_contract')]:
+                  assert hashlib.sha256(Path(entry['path']).read_bytes()).hexdigest() == entry['sha256']
+              for run in actual['outer']['runs']:
+                  metrics = run['metrics']; cm = metrics['confusion']; k = len(cm)
+                  supports = list(map(sum, cm)); predictions = [sum(row[j] for row in cm) for j in range(k)]
+                  f1 = [2 * cm[j][j] / (supports[j] + predictions[j]) if supports[j] + predictions[j] else 0 for j in range(k)]
+                  assert math.isclose(sum(f1) / k, metrics['macro_f1'], abs_tol=1e-12)
+              differences = {}
+              for metric in ('accuracy', 'macro_f1', 'balanced_accuracy'):
+                  diff = actual['outer']['summary'][metric]['mean'] - reference['outer']['summary'][metric]['mean']
+                  differences[metric] = diff
+                  assert abs(diff) <= 0.001, (direction, metric, diff)  # declared cross-platform tolerance: 0.1 percentage point
+              smoke = json.loads(Path(f'artifacts/data_manifest/private/stage_a_pipeline/{direction}.json').read_text())
+              audit = json.loads(Path(f'artifacts/baselines/runs/stage_a_rf_v1/{direction}/audit.json').read_text())
+              assert smoke['target_request_blocked'] and audit['target_request_blocked']
+              summary['directions'][direction] = {'source_dataset': actual['source_dataset'], 'selected': actual['selected'],
+                  'source_validation_summary': actual['outer']['summary'], 'difference_from_submitted': differences,
+                  'source_archive': actual['provenance']['source_archive'], 'source_summary': {
+                      split: {key: item[key] for key in ('shape', 'n_subjects', 'class_counts')}
+                      for split, item in smoke['source_summary'].items()},
+                  'inner_folds_checked': audit['normalizer_folds_checked'], 'target_request_blocked': True}
+              (Path('artifacts/g1_review') / path.name).write_text(actual_path.read_text(), encoding='utf-8')
+          Path('artifacts/g1_review/acceptance_summary.json').write_text(json.dumps(summary, indent=2) + '\n', encoding='utf-8')
+          print(json.dumps(summary, indent=2))
+          PY
+      - name: Retain only small reviewed logs and summaries
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: g1-independent-acceptance-${{ github.run_id }}
+          path: artifacts/g1_review/
+          retention-days: 30
+          if-no-files-found: error
