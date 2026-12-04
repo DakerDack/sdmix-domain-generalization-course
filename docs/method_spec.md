@@ -39,3 +39,9 @@ A+B 组合；源域预实验保留 A-only、B-only、A+B 及全部失败/负结�
 后续实际状态：正常权限下 G1 20 项测试通过；固定作者 commit 的图片已补齐，G0 链接检查通过。本机 PyTorch wheel 下载超时（35.4/241.3 MB，约 46.5 kB/s），没有将本机环境记为成功；使用干净云端 CPU 环境完成验证。首轮 run `47327754765` 的数学/整合测试通过、GPU 测试明确跳过，总覆盖率 89%，两个独立源域各八方法全部完成；官方 DSADS 原包重建及三步作者训练通过，未修改作者 loss 的数值与梯度比对最大差为 0。[B 交接](handoff_B.md)汇总完整分数和限制，[正式配置](../configs/experiments/stage_b_final.v1.json)固定后续预算与评估契约。
 
 UCI-HAR 源验证上 Mixup 高于 SDMix 和三个扩展；PAMAP2 源验证上 A 高于 SDMix。按预声明规则推荐的扩展分别为 A+B 与 A，但这不代表它们都优于原方法，也不代表目标结果。未改变预声明候选或删去负结果，正式阶段仍保留全部八方法。完整论文准确率、GPU 一致性、三种子正式目标结果均为 NOT RUN。
+
+## G2 审核修复：冻结与批准分别检查
+
+[PR #2 最新技术审核](https://github.com/DakerDack/sdmix-domain-generalization-course/pull/2#issuecomment-7411089977)指出，`status=FROZEN` 只表示实验配置被冻结，不表示 G2 正式批准。预测入口现要求同时满足 `status=FROZEN` 和 `gate=G2_APPROVED`；待审核、缺失、未知或拒绝状态一律在读取 checkpoint/目标 NPZ 前拒绝，命令行不提供绕过开关。当前仓库正式配置仍为 `G2_REVIEW_PENDING`，只更新预测代码的 SHA256 绑定，训练配置、方法选择、统计方案与原有证据不变。旧配置原始字节保存在 [release_before_fix.json](../artifacts/pilot/g2_review_fix/release_before_fix.json)，原始 SHA256 不变。
+
+自动测试的 `G2_APPROVED` 只存在于测试内存对象，获批路径仅使用合成数组或模拟读取；不代表本项目已批准，也不触碰真实目标数据。未来正式批准必须由负责人在独立审批记录/提交中明确授予，再按既定接收流程交接；不能仅为运行预测而手动改状态。

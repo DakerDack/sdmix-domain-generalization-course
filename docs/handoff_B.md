@@ -77,7 +77,7 @@ python -m src.training.run uci_har_to_pamap2 --config configs/experiments/stage_
 python -m src.training.predict --checkpoint artifacts/results/checkpoints/g2_v1/uci_har_to_pamap2/sdmix/7/best.pt --target-bundle data/processed/final/pamap2.npz --freeze configs/experiments/stage_b_final.v1.json --output artifacts/results/raw/uci_har_to_pamap2_sdmix_7.json
 ```
 
-该入口核对冻结模型配置/种子/方向/代码哈希/目标结构，使用 checkpoint 中的源训练均值和尺度，输出整体、每类、每受试者指标和混淆矩阵，不调参、不选模型。NPZ 的生成及真实目标结果仍为 NOT RUN。正式统计按种子均值±样本标准差；受试者层面的配对 bootstrap 10000 次、seed=20261204、95% percentile CI，不把重叠窗或随机种子当独立受试者。预定主要比较为 SDMix−Mixup、选定扩展−SDMix；保存全部方法和消融。
+该入口先分别核对配置 `status=FROZEN` 与正式批准 `gate=G2_APPROVED`，再核对模型配置/种子/方向/代码哈希/目标结构，使用 checkpoint 中的源训练均值和尺度，输出整体、每类、每受试者指标和混淆矩阵，不调参、不选模型。当前 `G2_REVIEW_PENDING` 必须在读取 checkpoint/目标文件前被拒绝，以上命令在负责人未来正式批准之前不能执行目标评测。NPZ 的生成及真实目标结果仍为 NOT RUN。正式统计按种子均值±样本标准差；受试者层面的配对 bootstrap 10000 次、seed=20261204、95% percentile CI，不把重叠窗或随机种子当独立受试者。预定主要比较为 SDMix−Mixup、选定扩展−SDMix；保存全部方法和消融。
 
 资源至少保留训练/每轮耗时、26118 参数、批量推理折算每窗耗时、权重字节、设备和线程；GPU 峰值仅在有 GPU 时量测。首轮两线程 CPU 每轮约 0.21–1.18 s，正式预算据此固定，不能跨不同机器直接解释效率比值。
 
@@ -94,8 +94,39 @@ python -m src.training.predict --checkpoint artifacts/results/checkpoints/g2_v1/
 
 最终科学实现检出点为 `23c1bf5b035e64cf0fc96802eaa6ec310ce0eb36`。[最终 G2 CI run 47329699017](https://github.com/DakerDack/sdmix-domain-generalization-course/actions/runs/47329699017) 的两个源任务及 DSADS 任务全部 success；[G0 run 47329698996](https://github.com/DakerDack/sdmix-domain-generalization-course/actions/runs/47329698996) 通过。算法/整合/冻结配置/合成推理共 12 项测试：11 通过、1 项 CUDA SKIP；纳入推理模块后覆盖率为 83%（321 行中 268 行覆盖）。G1 20 项测试及本地 G0 四组测试通过。G1 科学代码、配置、既有数据/结果归档与 `g1-data-v1` 逐文件保持不变。
 
-正式配置原始文件 SHA256：`22806c6bdfdb85c34eb97bcae3786b0cbe0a04a5b3814c495432ea0f127b23c5`。源预实验配置原始文件 SHA256：`54abd58ec057716a96c3846883ec09b6d48560769b960c2115ddc113824d78df`。结果 JSON 的 `config_sha256` 则是排序 JSON 的规范化摘要，两者用途不同。最终日志、三份下载包指纹、实际 checkout SHA、各方法源数据重算指纹与复测对比保留在 [最终技术验证摘要](../artifacts/pilot/stage_b_v1/final_verification/summary.json)，同目录有逐文件校验清单。
+审核修复前的正式配置原始文件 SHA256：`22806c6bdfdb85c34eb97bcae3786b0cbe0a04a5b3814c495432ea0f127b23c5`，其字节原件保留在 [release_before_fix.json](../artifacts/pilot/g2_review_fix/release_before_fix.json)。源预实验配置原始文件 SHA256：`54abd58ec057716a96c3846883ec09b6d48560769b960c2115ddc113824d78df`。结果 JSON 的 `config_sha256` 则是排序 JSON 的规范化摘要，两者用途不同。上述历史运行的日志、三份下载包指纹、实际 checkout SHA、各方法源数据重算指纹与复测对比保留在 [原技术验证摘要](../artifacts/pilot/stage_b_v1/final_verification/summary.json)，同目录有逐文件校验清单；本轮修复后的记录见下节，不能将历史通过状态作为新代码的验证。
 
 独立重跑的 PAMAP2 八个方法三项指标均与首轮一致；UCI-HAR 的最大 Macro-F1 差为 0.0170853（1.7085 个百分点，出现在 SDMix），部分其他方法也有变化。训练配置、直接依赖版本、源训练归一化统计相同，原算法/骨干实现未改；尚未定位跨 runner 数值分歧的根因，不声称逐值可复现。两次结果均保留，扩展选择仍依据预声明的首次源预实验，未因重跑重新挑选。正式方法比较须在每个方向的同一参考机器上运行全部方法/种子，保留 CPU 型号与 PyTorch 后端信息，报告三种子方差；不能把单种子分差解释为稳定增益。完整论文成绩、GPU 一致性与实际目标评测仍未运行。
 
 **技术材料已完成，G2 正式批准和成员 B 独立接收仍为 PENDING。** 本轮没有代替成员 B 签收，没有合并 PR #2 或创建 G2 标签，没有进入阶段 C。
+
+## PR #2 G2 审核收尾（2026-12-04）
+
+审核依据：[技术审核评论 7411089977](https://github.com/DakerDack/sdmix-domain-generalization-course/pull/2#issuecomment-7411089977)。唯一 P0 是预测入口把配置冻结误当正式批准；修复在函数最前面独立核对 `status` 与 `gate`，只有 `FROZEN` + `G2_APPROVED` 才能继续。待审核、缺失、未知及拒绝状态均抛出 `PermissionError`，在任何 checkpoint/目标读取之前停止；无绕过开关。源域训练路径不受批准门禁影响。当前仓库仍为 `FROZEN` / `G2_REVIEW_PENDING`，未自行授予批准。未来批准由负责人单独留审查依据并提交状态变更，不得仅为运行命令而改成已批准。
+
+正式配置仅改 `code` 内 `src/training/predict.py` 的绑定 SHA256，新的配置文件 SHA256 为 `c1edfc43a053a53f30e4ac590dc7e056e9f97e0d749998265fb18cb08a1aa1dc`，预测代码 SHA256 为 `5fc85768fba9b1562635a2a4ecfb7d04c7375feb78d2e72cae99075d0110de76`。`test_review_fix_changes_only_predict_code_binding_and_keeps_pending` 将当前配置与旧原件逐字段比较，保证训练配置、统计、种子、候选方法/选择结果和资源方案不变。G1 冻结协议和既有实验/失败记录均保持原样，未重新选择方法、调参或进行真实目标测试。
+
+先提交回归测试 `f626b62a197616e8623e099f6a36ac62283be774`，在 [run 47332644844](https://github.com/DakerDack/sdmix-domain-generalization-course/actions/runs/47332644844) 两个独立 CPU job 中均复现预期失败（17 测试，拒绝门禁的 7 个子情况 ERROR、CUDA SKIP 1），失败日志永久保留为 [red_tests_47332644844.txt](../artifacts/pilot/g2_review_fix/red_tests_47332644844.txt)，不是隐藏的失败。修复后新增测试还检查：批准不能代替配置冻结，批准不能绕过源域选择契约和代码哈希，命令行用当前待审核配置被拒且不生成结果，获批合成配置可走通既有整合路径。测试中的批准仅为内存对象，实际目标文件读取次数为零。
+
+本地 G0 框架检查、4 组 G0 单测和 20 项 G1 数据测试已重跑通过，日志存于 [local_scaffold.txt](../artifacts/pilot/g2_review_fix/local_scaffold.txt)、[local_g0_tests.txt](../artifacts/pilot/g2_review_fix/local_g0_tests.txt)、[local_g1_tests.txt](../artifacts/pilot/g2_review_fix/local_g1_tests.txt)。本机 PyTorch 安装仍未成功，算法与评测门禁的真实依赖验证使用原已声明的干净云端 CPU 环境。修复后 CI 的最终运行号及计数随本轮验收证据补充，不将预期通过写为已通过。
+
+### G2 七项逐项核查（正式批准仍待负责人）
+
+| [G2 验收要求](05_quality_gates.md) | 本轮核查及证据 | 状态 |
+|---|---|---|
+| 独立记录 DSADS 作者复现尝试与真实结果/阻塞 | 固定作者版本、原 NPY 409、官方原包重建和三步真实训练均保留；完整论文成绩未复现 | 有界核验完成；完整准确率 NOT RUN |
+| ERM、Mixup、SDMix 及必要对照统一接口 | 八方法统一训练、同骨干与预算，真实源域日志保留 | 完成 |
+| 语义权重、极端类别、margin、梯度与消融测试 | 既有测试保留，补独立批准门禁和 CLI 测试；CUDA 无硬件而跳过 | CPU 范围验证；GPU SKIP |
+| 至少一个实质扩展、数学与源域消融 | A/B/AB 均实现；负结果和首轮固定选择不变 | 完成，不保证增益 |
+| 双向、三种子、指标与资源协议冻结 | 7/17/27、20 epoch 与全部协议字段逐项比对，只有预测代码绑定更新 | 完成，审批仍 pending |
+| 正式目标测试未用于选择 | 真实目标零评测，待审配置在 I/O 前拒绝；获批路径只测合成数据 | 完成 |
+| handoff_B 含命令、配置、失败与版本 | 本文、旧/新配置摘要、预期失败及修复后证据分别保留 | 交付材料齐备，接收者待签收 |
+
+GPU 一致性未运行、完整论文准确率未复现、UCI-HAR 已观测最高 1.71 个百分点重跑波动（根因 UNKNOWN）的限制继续保留；不能据源域短预实验声称稳定目标增益。这些限制已在原审核评论中披露，未被本轮修复“消除”。
+
+### 留给阶段 C 的必验接收条件（本轮不执行）
+
+- [ ] 负责人正式批准 G2；成员 B 在新工作树独立复跑最小源路径并签收。
+- [ ] 目标管理员按 G1 冻结协议导出：UCI-HAR 全部 30 人/10299 窗，PAMAP2 全部 8 个有效用户/7199 窗，核对双向目标来源和用户清单。
+- [ ] 生成 NPZ 数据 SHA256 与来源/用户/窗口清单，核对完整性之后才正式评估；当前预测器的形状/来源名/标签范围检查不能代替全量完整性验收。
+- [ ] 目标标签不回流训练、超参/方法选择或早停。三种子正式评测及统计制图由成员 B 在 G2 后负责。

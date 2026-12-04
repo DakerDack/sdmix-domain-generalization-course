@@ -15,8 +15,10 @@ from src.training.run import predict, validate_config
 
 
 def evaluate_checkpoint(checkpoint_path, target_path, release):
-    if release['status'] != 'FROZEN':
-        raise ValueError('G2 frozen release required before target evaluation')
+    if release.get('status') != 'FROZEN':
+        raise ValueError('FROZEN configuration required before target evaluation')
+    if release.get('gate') != 'G2_APPROVED':
+        raise PermissionError('Target evaluation requires G2_APPROVED; configuration freeze alone is insufficient')
     cfg = release['training_config']
     validate_config(cfg)
     checkpoint = torch.load(checkpoint_path, map_location='cpu', weights_only=True)

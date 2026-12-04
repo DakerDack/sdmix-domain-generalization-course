@@ -4,6 +4,9 @@ import copy
 import hashlib
 import json
 from pathlib import Path
+import subprocess
+import sys
+import tempfile
 import unittest
 from unittest.mock import patch
 
@@ -63,6 +66,30 @@ class EvaluationGateTests(unittest.TestCase):
                 evaluate_checkpoint(Path('must-not-read.pt'), Path('must-not-read.npz'), self.release)
             checkpoint.assert_not_called()
             target.assert_not_called()
+
+    def test_approved_state_still_checks_frozen_code_before_target_access(self):
+        self.release['gate'] = 'G2_APPROVED'
+        self.release['code'][0]['sha256'] = '0' * 64
+        checkpoint = {'config': self.release['training_config'], 'seed': 7,
+                      'direction': 'uci_har_to_pamap2'}
+        with patch('src.training.predict.torch.load', return_value=checkpoint):
+            with patch('src.training.predict.np.load') as target:
+                with self.assertRaisesRegex(ValueError, 'Implementation differs'):
+                    evaluate_checkpoint(Path('synthetic.pt'), Path('must-not-read.npz'), self.release)
+                target.assert_not_called()
+
+    def test_cli_rejects_current_pending_release_without_creating_results(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            output = Path(tmp) / 'forbidden-result.json'
+            run = subprocess.run([sys.executable, '-m', 'src.training.predict',
+                                  '--checkpoint', str(Path(tmp) / 'missing.pt'),
+                                  '--target-bundle', str(Path(tmp) / 'missing.npz'),
+                                  '--freeze', str(RELEASE), '--output', str(output)],
+                                 capture_output=True, text=True)
+            self.assertNotEqual(run.returncode, 0)
+            self.assertIn('G2_APPROVED', run.stderr)
+            self.assertNotIn('FileNotFoundError', run.stderr)
+            self.assertFalse(output.exists())
 
     def test_review_fix_changes_only_predict_code_binding_and_keeps_pending(self):
         original = BEFORE_FIX.read_bytes()
