@@ -1,9 +1,9 @@
 # SDMix 跨域活动识别：研究复现与扩展（课程大作业）
 
 > 《智能网络与计算》大作业，指南题目 **07｜语义判别 Mixup 的跨域活动识别**。
-> **状态：G0 文档与工程框架已准备；数据下载、模型训练、论文复现和实验指标尚未完成。**
+> **状态：公开仓库已建立，G0 检查通过；数据下载、模型训练、论文复现和实验指标尚未完成。**
 
-G0 本地检查与发布阻塞记录见 [`docs/g0_acceptance.md`](docs/g0_acceptance.md)。GitHub 创建与推送尚未执行：当前环境未安装或登录 GitHub CLI。只有解除阻塞并由接收者独立确认后，才完成正式交接。
+公开仓库：[DakerDack/sdmix-domain-generalization-course](https://github.com/DakerDack/sdmix-domain-generalization-course)。G0 检查、真实发布与失败记录见 [`docs/g0_acceptance.md`](docs/g0_acceptance.md)。成员 A 应先独立 checkout 并运行 G0 检查，再确认接收。
 
 ## 项目目标
 
@@ -69,7 +69,15 @@ python -m unittest discover -s tests -p 'test_g0.py' -v
 
 ## 仓库发布与阶段 A 入口
 
-指定公开仓库为 `DakerDack/sdmix-domain-generalization-course`。先在本机安装 GitHub CLI，并用 `gh auth login --hostname github.com` 登录 DakerDack；不要将令牌写入项目文件或聊天。运行以上 G0 检查，人工审阅 `git status` 和 `git diff --cached`，提交全部待发布修改后，使用以下任一脚本：
+仓库已使用本机 Git Credential Manager 保存的 DakerDack 凭证完成认证与发布，**不需要安装 GitHub CLI**。后续正常网络环境下，运行以上 G0 检查、人工审阅并提交修改后，可直接推送：
+
+```bash
+git push -u origin main
+```
+
+本次原生 Git HTTPS 连接多次重置，实际采用 GitHub 官方 Git 数据接口同步文件树与提交，逐项验证 SHA，并保留本地原始历史和远端初始化历史；远端分支仅快进更新。具体证据见 G0 记录。凭证未写入文件、仓库或日志。
+
+已有 GitHub CLI 的环境也可以选择现有辅助脚本；它们不是仓库运行或后续推送的前置条件：
 
 ```powershell
 powershell -NoProfile -File scripts/publish_with_gh.ps1
@@ -81,7 +89,7 @@ bash scripts/publish_with_gh.sh
 
 脚本只发布已提交的干净 `main`，复用已存在的公开仓库，仅在确认仓库不存在时创建；遇到其他远端历史导致的推送冲突会停止，不强推。现有私有仓库须先审阅其内容，不自动公开。
 
-发布成功后，成员 A 按最终 Commit SHA 在新工作树运行 G0 检查并确认接收，再依 [`tasks/stage_A.md`](tasks/stage_A.md) 开始阶段 A。G1 前不得进入 B，G2 前不得进入 C。
+成员 A 按最终 Commit SHA 在新工作树运行 G0 检查并确认接收，再依 [`tasks/stage_A.md`](tasks/stage_A.md) 开始阶段 A。G1 前不得进入 B，G2 前不得进入 C。
 
 ## 来源
 
