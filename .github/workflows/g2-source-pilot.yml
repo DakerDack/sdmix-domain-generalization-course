@@ -1,6 +1,15 @@
 name: G2 source-only method pilot
 on:
   workflow_dispatch:
+  pull_request:
+    paths:
+      - 'src/models/**'
+      - 'src/algorithms/**'
+      - 'src/training/**'
+      - 'tests/algorithms/**'
+      - 'configs/models/**'
+      - 'configs/experiments/**'
+      - '.github/workflows/g2-source-pilot.yml'
 permissions:
   contents: read
 jobs:
@@ -33,7 +42,7 @@ jobs:
       - name: Verify math, gradients, source isolation, and end-to-end training
         run: |
           set -euo pipefail
-          python -m coverage run --source=src/models,src/algorithms,src/training/run.py -m unittest discover -s tests/algorithms -p 'test_*.py' -v 2>&1 | tee artifacts/pilot/ci/tests.txt
+          python -m coverage run --source=src.models.cnn,src.algorithms.sdmix,src.training.run -m unittest discover -s tests/algorithms -p 'test_*.py' -v 2>&1 | tee artifacts/pilot/ci/tests.txt
           python -m coverage report -m > artifacts/pilot/ci/coverage.txt
           python -m unittest discover -s tests/data -p 'test_*.py' -v > artifacts/pilot/ci/data-tests.txt 2>&1
           python scripts/validate_scaffold.py > artifacts/pilot/ci/scaffold.txt
