@@ -1,8 +1,8 @@
 # 阶段 A 交接记录
 
-> **Stage A 主协议、源域数据流水线和 RF 基线均已实跑，独立 G1 复现已通过；正式批准与合并待负责人最终审核。**
+> **Stage A 主协议、源域数据流水线和 RF 基线均已实跑，独立 G1 复现已通过；负责人已确认批准并合并 PR #1，阶段 A 交接完成。冻结版本：`g1-data-v1`。**
 
-接收复核记录见 [g1_acceptance.md](g1_acceptance.md)。原始交付提交为 `603f4102afbbff96027a620f39e06bf84b74b547`；独立 [run 47315355469](https://github.com/DakerDack/sdmix-domain-generalization-course/actions/runs/47315355469) 重跑两条真实数据/RF 路径，与本交接记录的全部已发布指标一致。此补充不代替负责人的正式批准。
+接收复核与正式批准记录见 [g1_acceptance.md](g1_acceptance.md)。原始交付提交为 `603f4102afbbff96027a620f39e06bf84b74b547`；独立 [run 47315355469](https://github.com/DakerDack/sdmix-domain-generalization-course/actions/runs/47315355469) 重跑两条真实数据/RF 路径，与本交接记录的全部已发布指标一致。批准日期为 2026-12-04（Asia/Shanghai），实际合并提交为 `8bd68ccaa101254ac78fa23c1cb85f14ee849ed6`。
 > 记录日期为 2026-12-04（Asia/Shanghai）。当前分支为 `stage-a`，审计开始时的基准提交为 `2bbee4005597d34464581b7cc8f5262484ae4dfd`。交付提交以检出后执行 `git rev-parse HEAD` 为准。候选配置 `configs/protocol.v1.json` 的 SHA256 为 `bdc3169ce38e84a3ddb17165775c2cc699e88ba5ad1dda9964200ce6dd5d1e49`。
 
 ## 执行结果与复现命令

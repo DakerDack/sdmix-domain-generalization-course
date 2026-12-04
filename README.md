@@ -1,7 +1,7 @@
 # SDMix 跨域活动识别：研究复现与扩展（课程大作业）
 
 > 《智能网络与计算》大作业，指南题目 **07｜语义判别 Mixup 的跨域活动识别**。
-> **状态：G0 已通过；阶段 A 数据流水线与源域 RF 已完成独立复现，G1 待负责人正式批准。SDMix、扩展和目标域正式评测尚未开展。**
+> **状态：G0、G1 已通过，负责人已批准阶段 A 交接并合并 PR #1；G1 冻结版本为 `g1-data-v1`。阶段 B、SDMix、扩展和目标域正式评测尚未开展。**
 
 公开仓库：[DakerDack/sdmix-domain-generalization-course](https://github.com/DakerDack/sdmix-domain-generalization-course)。G0 检查、真实发布与失败记录见 [`docs/g0_acceptance.md`](docs/g0_acceptance.md)。成员 A 应先独立 checkout 并运行 G0 检查，再确认接收。
 

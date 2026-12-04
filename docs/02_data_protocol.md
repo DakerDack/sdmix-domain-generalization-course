@@ -1,4 +1,6 @@
-# 数据协议 V1（G1 前为候选）
+# 数据协议 V1（G1 已批准）
+
+G1 已于 2026-12-04（Asia/Shanghai）获负责人正式批准。当前冻结设置为 `configs/data/stage_a.v1.json`，六类映射继续唯一引用 `configs/protocol.v1.json`；配置/数据 SHA256 和独立验收依据见 [g1_acceptance.md](g1_acceptance.md)，发布标签为 `g1-data-v1`。下文候选说明保留为 G0 制定记录，当前执行以冻结配置和交接记录为准。
 
 ## 主线与副线
 

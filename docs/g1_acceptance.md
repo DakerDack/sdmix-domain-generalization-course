@@ -1,11 +1,12 @@
 # G1 独立复现与阶段 A 验收意见
 
 - 日期：2026-12-04（Asia/Shanghai）。执行：项目负责人授权的独立接收复核。
-- **技术验收：PASS。正式批准、合并与 G1 放行：待项目负责人最终审核；本次不进入阶段 B。**
+- **技术验收：PASS。项目负责人已明确确认 G1 批准与合并，阶段 A 交接正式完成；本次不进入阶段 B。**
 - 原始交付：`stage-a` / `603f4102afbbff96027a620f39e06bf84b74b547`。成员 A 的代码和实验记录均保留，没有修改数据或 RF 算法实现。
-- 审核 PR：[PR #1](https://github.com/DakerDack/sdmix-domain-generalization-course/pull/1)。审核分支在原交付之上添加独立 CI、轻量证据和文档修订，不覆盖 `stage-a` 或 `main`。
+- 审核 PR：[PR #1](https://github.com/DakerDack/sdmix-domain-generalization-course/pull/1) 已按负责人确认，以保留全部祖先历史的 merge commit `8bd68ccaa101254ac78fa23c1cb85f14ee849ed6` 合并。获准的 PR head 为 `fe12d1e59762f869f9eab3ed6767b346b0b7482c`，其最终 G0/G1 checks 均通过；原 `stage-a` 分支保留。
+- 正式批准日期：2026-12-04（Asia/Shanghai）；批准人：项目负责人，本会话明确确认。冻结标签为 `g1-data-v1`，指向合并后补齐批准记录的提交；科学代码、数据版本及配置与获准 PR 相同。
 - 独立通过的 [G1 run 47315355469](https://github.com/DakerDack/sdmix-domain-generalization-course/actions/runs/47315355469)：workflow head `1772a35f3e0027590915fce13125f1b02bd8a64b`；实际 checkout 的 PR 合并校验提交为 `6260ccc25becf717f4c5e83e2355ff8cc83d9261`。
-- 本报告后续文档提交沿用同一科学代码。最终 PR head 由交付消息和 PR 确定；不能将 CI 的临时合并校验 SHA 误认为已合并 `main`。
+- 本报告后续批准记录沿用同一科学代码。最终冻结提交可用 `git rev-parse g1-data-v1` 查询；不能将 CI 的临时合并校验 SHA 误认为实际发布提交。
 
 ## 独立运行条件与证据
 
@@ -27,7 +28,7 @@
 | DSADS 作者文件与可执行备选 | PASS：独立 Range GET 两次 HTTP 409 / PublicAccessNotPermitted；已有官方原包重建脚本，通道/标签布局单测通过；全量重建仍 NOT RUN，不阻塞课程主线 |
 | 提交、配置、命令、日志、失败与限制 | PASS：原交付和独立 run 均固定 SHA；源码/配置哈希经比对；失败项另存；接收者复现路径如下 |
 
-上述为接收技术复核结论，未代替项目负责人签署最终阶段交接。
+上述独立复核已获项目负责人确认，作为正式 G1 交接依据。下一阶段负责人以冻结标签和下列数据/配置指纹接收。
 
 ## 版本与数据指纹
 
@@ -39,7 +40,7 @@
 | UCI-HAR 官方外层 ZIP，61,005,872 字节 | `c00b803081a5c797cd5e4b83700a9810b38d53d9d84e01917e090e1fdbc81031` |
 | PAMAP2 官方外层 ZIP，688,226,940 字节 | `76b3580bd5a804121f507717cb498c66a312ef5c774f4a78ac470e6558add352` |
 
-G1 获正式批准后，应以合并提交及上述数据/配置指纹作为下一阶段的冻结输入。25 Hz、64 点、PAMAP2 胸部 ±16g 和源用户分组均已按该版本独立复现；未启用 50 Hz 敏感性候选或开展新搜索。
+G1 已正式批准，以 `g1-data-v1` 及上述数据/配置指纹作为下一阶段的冻结输入。25 Hz、64 点、PAMAP2 胸部 ±16g 和源用户分组均已按该版本独立复现；未启用 50 Hz 敏感性候选或开展新搜索。`configs/protocol.v1.json` 保留原始候选元数据及标签契约，实际冻结的处理设置以 `configs/data/stage_a.v1.json` 为准。
 
 ## 重新得到的源域结果
 
@@ -54,7 +55,7 @@ G1 获正式批准后，应以合并提交及上述数据/配置指纹作为下�
 
 ## 可复制的最小路径
 
-Windows 应显式选择 Python 3.13，避免系统默认 Python 版本与固定依赖不兼容。先 checkout 本 PR 对应的固定 SHA，然后：
+Windows 应显式选择 Python 3.13，避免系统默认 Python 版本与固定依赖不兼容。先 `git checkout g1-data-v1`，然后：
 
 ```powershell
 py -3.13 -m venv .venv
@@ -81,4 +82,4 @@ $stagePython = '.\.venv\Scripts\python.exe'
 - 首次 [run 47315011822](https://github.com/DakerDack/sdmix-domain-generalization-course/actions/runs/47315011822) 在 Python setup 失败：Ubuntu 26.04 不提供固定的 3.13.7 构建。依据官方版本清单固定到 Ubuntu 24.04 后重跑成功；没有改动模型、数据或依赖选择来获得更好的指标。
 - 修正 README 中阶段 A 尚未实现的过时状态，并显式指定 Windows 的 Python 3.13 环境。没有重构相邻算法代码。
 - 源/目标隔离为应用接口约束，仍非操作系统权限沙箱；G2 前的目标域禁用要求继续有效。PAMAP2 外层仅两位用户；种子波动不代表总体用户不确定性。数据许可与设备位置/方向差异沿用成员 A 的明确限制。
-- 正式 G1 放行和合并需由负责人审核。本 PR 不自行合并，不打已批准的 G1 tag，也不进入阶段 B。
+- 负责人已确认 G1 放行与合并；`g1-data-v1` 固定阶段 A 交付。后续协议或已验收实现如需变更，沿用变更申请及影响分析流程。本次未进入阶段 B。
