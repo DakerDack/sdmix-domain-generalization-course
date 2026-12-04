@@ -190,7 +190,7 @@ class TrainingTests(unittest.TestCase):
                 np.savez(target, X=np.zeros((3, 3, 64), dtype=np.float32),
                          y=np.array([0, 1, 5], dtype=np.int64),
                          subject_id=np.array(['pamap2:mock'] * 3), dataset_id=np.array('pamap2'))
-                freeze = {'status': 'FROZEN', 'training_config': cfg, 'seeds': [7, 17, 27],
+                freeze = {'status': 'FROZEN', 'gate': 'G2_APPROVED', 'training_config': cfg, 'seeds': [7, 17, 27],
                           'directions': ['uci_har_to_pamap2', 'pamap2_to_uci_har']}
                 metrics = evaluate_checkpoint(out / 'best.pt', target, freeze)
                 self.assertEqual(metrics['overall']['windows'], 3)
