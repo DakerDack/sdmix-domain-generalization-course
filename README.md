@@ -7,6 +7,8 @@
 
 阶段 A 的真实交付与复现入口见 [`docs/handoff_A.md`](docs/handoff_A.md)；独立运行、数据/配置指纹、G1 逐项意见和失败记录见 [`docs/g1_acceptance.md`](docs/g1_acceptance.md)。审核 PR 为 [#1](https://github.com/DakerDack/sdmix-domain-generalization-course/pull/1)。
 
+经负责人批准，2026-12-04 对提交邮箱元数据做了定向历史清理。文件、科学代码、配置和实验结果保持不变，相关提交 SHA 已更新；从新克隆复现 RF 前，先按 [`docs/privacy_rewrite.md`](docs/privacy_rewrite.md) 设置历史流水线 SHA 的兼容别名。旧 PR/缓存的服务端清理状态也记录在该文档中。
+
 ## 项目目标
 
 在不利用目标测试域标签进行模型开发的前提下，基于两个公开数据集完成 Semantic-Discriminative Mixup (SDMix) 的可靠复现、域泛化比较、实质性扩展、消融实验与统计分析，并形成三位成员独立的大报告及一份团队答辩 PPT。目标是完整达到课程评分标准；不预先承诺任何性能提升或评分。

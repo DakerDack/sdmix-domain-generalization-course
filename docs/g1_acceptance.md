@@ -1,6 +1,7 @@
 # G1 独立复现与阶段 A 验收意见
 
 - 日期：2026-12-04（Asia/Shanghai）。执行：项目负责人授权的独立接收复核。
+- 随后的邮箱隐私清理只更新了 Git 元数据及引用兼容步骤；本报告的原始运行/批准 SHA 保留为历史证据。当前提交映射、重新克隆后的兼容命令及 GitHub 缓存清理状态见 [privacy_rewrite.md](privacy_rewrite.md)。
 - **技术验收：PASS。项目负责人已明确确认 G1 批准与合并，阶段 A 交接正式完成；本次不进入阶段 B。**
 - 原始交付：`stage-a` / `603f4102afbbff96027a620f39e06bf84b74b547`。成员 A 的代码和实验记录均保留，没有修改数据或 RF 算法实现。
 - 审核 PR：[PR #1](https://github.com/DakerDack/sdmix-domain-generalization-course/pull/1) 已按负责人确认，以保留全部祖先历史的 merge commit `8bd68ccaa101254ac78fa23c1cb85f14ee849ed6` 合并。获准的 PR head 为 `fe12d1e59762f869f9eab3ed6767b346b0b7482c`，其最终 G0/G1 checks 均通过；原 `stage-a` 分支保留。
@@ -60,6 +61,7 @@ Windows 应显式选择 Python 3.13，避免系统默认 Python 版本与固定�
 ```powershell
 py -3.13 -m venv .venv
 $stagePython = '.\.venv\Scripts\python.exe'
+git update-ref refs/replace/6879bb3d87a45fa7dcd09f6445370e4ad10965c8 711a977426ddf9ff7fe776e6d98b09100a61e99a
 & $stagePython -m pip --isolated install --index-url https://pypi.org/simple -r configs/data/requirements-audit.txt
 & $stagePython -m pip check
 & $stagePython -m unittest discover -s tests/data -p 'test_*.py' -v
