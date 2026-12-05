@@ -1,0 +1,149 @@
+{
+  "version": "g2-method-v1",
+  "status": "FROZEN",
+  "gate": "G2_REVIEW_PENDING",
+  "training_config": {
+    "version": "stage-b-final-training-v1",
+    "status": "FROZEN_FOR_G2_REVIEW",
+    "data_config": "configs/data/stage_a.v1.json",
+    "data_config_sha256": "650555d8a384119706b3de640bb4d1e764369fc4d6b825afd4b8467f71168e08",
+    "label_contract_sha256": "bdc3169ce38e84a3ddb17165775c2cc699e88ba5ad1dda9964200ce6dd5d1e49",
+    "directions": [
+      "uci_har_to_pamap2",
+      "pamap2_to_uci_har"
+    ],
+    "methods": [
+      "erm",
+      "mixup",
+      "semantic_mixup",
+      "margin_mixup",
+      "sdmix",
+      "sdmix_a",
+      "sdmix_b",
+      "sdmix_ab"
+    ],
+    "seeds": [
+      7,
+      17,
+      27
+    ],
+    "epochs": 20,
+    "batch_size": 128,
+    "learning_rate": 0.001,
+    "weight_decay": 0.0005,
+    "bottleneck": 64,
+    "alpha": 0.2,
+    "gamma": 1.0,
+    "top_k": 2,
+    "robust_quantile": 0.9,
+    "robust_shrink": 10.0,
+    "radius_momentum": 0.8,
+    "same_class_probability": 0.5,
+    "radius_update_epochs": 1,
+    "selection_split": "source_validation",
+    "selection_metric": "macro_f1",
+    "checkpoint_tie_break": "earliest_epoch",
+    "extension_selection": "per-direction best source-validation Macro-F1 of sdmix_a,sdmix_b,sdmix_ab; tie uses listed order; always retain all results",
+    "device": "cpu",
+    "threads": 2,
+    "inference_repeats": 10,
+    "target_evaluation": "NOT_ALLOWED_IN_STAGE_B"
+  },
+  "seeds": [
+    7,
+    17,
+    27
+  ],
+  "directions": [
+    "uci_har_to_pamap2",
+    "pamap2_to_uci_har"
+  ],
+  "selected_extension": {
+    "uci_har_to_pamap2": "sdmix_ab",
+    "pamap2_to_uci_har": "sdmix_a"
+  },
+  "selection_evidence": "artifacts/pilot/stage_b_v1/run_47327754765/provenance.json",
+  "code": [
+    {
+      "path": "src/algorithms/sdmix.py",
+      "sha256": "d3c52d91fd12150102fb301e6e4b00ebb5ee93522da56ed99bdfcf850efd94d7"
+    },
+    {
+      "path": "src/baselines/rf.py",
+      "sha256": "a03f6741d62c791cda8efe11ba1caf93d07e8a3ef34cc42dbe1d93bdab3c7b27"
+    },
+    {
+      "path": "src/data/acquire.py",
+      "sha256": "37bcebdf6b7fdbcebb002219889583e807880da4689cd822c6ce482336c14b0f"
+    },
+    {
+      "path": "src/data/preprocess.py",
+      "sha256": "7d0aa6cdde4d7376eff9fc0e13ce6ffc811e791ca0ba3a8f23c6ef410f258ba1"
+    },
+    {
+      "path": "src/data/protocol.py",
+      "sha256": "0094a4796e1cb3cbbd7b83a6f264a2754020eb753c22276a652a538923ca274e"
+    },
+    {
+      "path": "src/data/source.py",
+      "sha256": "7c065dc67930a24fceb5e4994b3b2c8239aec7d9ab7410439ea3e3b956002668"
+    },
+    {
+      "path": "src/models/cnn.py",
+      "sha256": "10e98fc14d38d858f691322da30f66abb6f6650509496a385f3f91283a2fe9df"
+    },
+    {
+      "path": "src/training/author_check.py",
+      "sha256": "eb8a108f2a592cbfcdc6b47ba968cbb321c28b00d5d1ad993692320ff611e5ab"
+    },
+    {
+      "path": "src/training/predict.py",
+      "sha256": "5fc85768fba9b1562635a2a4ecfb7d04c7375feb78d2e72cae99075d0110de76"
+    },
+    {
+      "path": "src/training/run.py",
+      "sha256": "ea464c8c8104ae5781e3a222b9a5fe97252732ac71ad05897c85144c734495c9"
+    }
+  ],
+  "target_contract": {
+    "X": "float32 [N,3,64], physical m/s^2, unstandardized frozen G1 preprocessing",
+    "y": "int64 [N], six frozen class ids",
+    "subject_id": "unicode [N], namespaced",
+    "dataset_id": "unicode scalar",
+    "uci_har": "all 10299 eligible original windows / all 30 subjects",
+    "pamap2": "all 7199 eligible G1 windows / all 8 eligible subjects",
+    "normalization": "checkpoint source-training mean and scale only",
+    "stage_b_real_target_evaluations": 0
+  },
+  "statistics": {
+    "primary": [
+      "macro_f1",
+      "balanced_accuracy"
+    ],
+    "secondary": [
+      "accuracy",
+      "class_precision_recall_f1"
+    ],
+    "macro_f1": "fixed six classes, missing class F1=0",
+    "balanced_accuracy": "mean recall over supported classes",
+    "seed_summary": "mean and sample SD (ddof=1); never treat seeds as subjects",
+    "bootstrap": "10000 paired resamples of target subjects after averaging each subject over seeds; seed=20261204; report percentile 95% CI",
+    "comparisons": [
+      "sdmix - mixup",
+      "selected_extension - sdmix"
+    ],
+    "target_feedback": "descriptive reporting only; no retuning or method reselection"
+  },
+  "resource": [
+    "training_seconds",
+    "epoch_seconds",
+    "parameters",
+    "batch_inference_us_per_window",
+    "checkpoint_bytes",
+    "device",
+    "threads",
+    "peak_cuda_bytes_if_available"
+  ],
+  "budget_basis": "source pilot first epochs 0.21-1.18 seconds on 2-thread CPU; uniform 20 epochs, no early stopping; best source checkpoint retained",
+  "hyperparameter_search": "no further search; all listed source-pilot choices fixed before final target access"
+}
