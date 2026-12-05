@@ -121,6 +121,10 @@ class CoralIntegrationTests(unittest.TestCase):
         self.assertEqual(tuple(METHODS), tuple(ORIGINAL_METHODS) + ('coral',))
         for item in new['code']:
             self.assertEqual(hashlib.sha256(Path(item['path']).read_bytes()).hexdigest(), item['sha256'])
+        evidence = Path('artifacts/pilot/coral_v1')
+        for line in (evidence / 'evidence.sha256').read_text().splitlines():
+            expected_sha, name = line.split('  ', 1)
+            self.assertEqual(hashlib.sha256((evidence / name).read_bytes()).hexdigest(), expected_sha, name)
         for release in (old, new):
             with patch('src.training.predict.torch.load') as checkpoint, patch('src.training.predict.np.load') as target:
                 with self.assertRaises(PermissionError):
