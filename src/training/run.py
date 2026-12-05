@@ -14,13 +14,16 @@ from time import perf_counter
 import numpy as np
 import torch
 
-from src.algorithms.sdmix import METHODS, SEMANTIC, class_radii, mixed_loss, pair_indices
+from src.algorithms.coral import coral_loss
+from src.algorithms.sdmix import METHODS as SDMIX_METHODS, SEMANTIC, class_radii, mixed_loss, pair_indices
 from src.baselines.rf import score
 from src.data.acquire import digest, write_json
 from src.data.preprocess import TRAIN, VALID
 from src.data.protocol import DIRECTIONS, settings
 from src.data.source import load_source
 from src.models.cnn import ActivityCNN
+
+METHODS = SDMIX_METHODS + ('coral',)
 
 
 def read_config(path):
@@ -65,6 +68,9 @@ def train_source(direction, method, seed, cfg, output, *, source_root=None, sour
     validate_config(cfg)  # reject forbidden requests before opening any data
     if direction not in DIRECTIONS or method not in METHODS:
         raise ValueError('Unknown direction or algorithm')
+    if method == 'coral' and (not isinstance(cfg.get('coral_weight'), (int, float)) or
+                              not np.isfinite(cfg['coral_weight']) or cfg['coral_weight'] < 0):
+        raise ValueError('CORAL requires a preregistered finite nonnegative coral_weight')
     if output.exists():
         raise FileExistsError(f'Existing experiment preserved: {output}')
     output.mkdir(parents=True)
@@ -118,15 +124,20 @@ def train_source(direction, method, seed, cfg, output, *, source_root=None, sour
             previous = radii
         model.train()
         losses = []
+        coral_stats = []
         order = torch.randperm(len(x), generator=order_rng)
         for ids in order.split(cfg['batch_size']):
             anchors = ids.to(device)
-            partner = pair_indices(y, domain, anchors, balanced=balanced,
-                                   same_class_probability=cfg['same_class_probability'], generator=pair_rng)
-            lam = float(mix_rng.beta(cfg['alpha'], cfg['alpha']))
             optimizer.zero_grad(set_to_none=True)
-            loss, _ = mixed_loss(model, x, y, domain, partner, anchors=anchors, lam=lam,
-                                 radii=radii, method=method, gamma=cfg['gamma'], top_k=cfg['top_k'])
+            if method == 'coral':
+                loss, info = coral_loss(model, x[anchors], y[anchors], domain[anchors], cfg['coral_weight'])
+                coral_stats.append(info)
+            else:
+                partner = pair_indices(y, domain, anchors, balanced=balanced,
+                                       same_class_probability=cfg['same_class_probability'], generator=pair_rng)
+                lam = float(mix_rng.beta(cfg['alpha'], cfg['alpha']))
+                loss, _ = mixed_loss(model, x, y, domain, partner, anchors=anchors, lam=lam,
+                                     radii=radii, method=method, gamma=cfg['gamma'], top_k=cfg['top_k'])
             if not torch.isfinite(loss):
                 raise FloatingPointError(f'Non-finite {method} loss at epoch {epoch}')
             loss.backward()
@@ -141,6 +152,13 @@ def train_source(direction, method, seed, cfg, output, *, source_root=None, sour
         epoch_times.append(elapsed)
         history.append({'epoch': epoch, 'mean_loss': float(np.mean(losses)), 'source_validation': metrics,
                         'elapsed_s': elapsed})
+        if coral_stats:
+            history[-1].update({
+                'mean_classification_loss': float(np.mean([s['classification_loss'] for s in coral_stats])),
+                'mean_coral_penalty': float(np.mean([s['coral_penalty'] for s in coral_stats])),
+                'mean_valid_source_pairs': float(np.mean([s['valid_source_pairs'] for s in coral_stats])),
+                'batches_without_alignment': sum(s['valid_source_pairs'] == 0 for s in coral_stats),
+                'optimizer_steps': len(losses)})
         if best is None or metrics['macro_f1'] > best['metrics']['macro_f1']:
             best = {'epoch': epoch, 'metrics': metrics}
             norm = {'mean': normalizer.mean.tolist(), 'scale': normalizer.scale.tolist(),

@@ -45,3 +45,15 @@ UCI-HAR 源验证上 Mixup 高于 SDMix 和三个扩展；PAMAP2 源验证上 A 
 [PR #2 最新技术审核](https://github.com/DakerDack/sdmix-domain-generalization-course/pull/2#issuecomment-7411089977)指出，`status=FROZEN` 只表示实验配置被冻结，不表示 G2 正式批准。预测入口现要求同时满足 `status=FROZEN` 和 `gate=G2_APPROVED`；待审核、缺失、未知或拒绝状态一律在读取 checkpoint/目标 NPZ 前拒绝，命令行不提供绕过开关。当前仓库正式配置仍为 `G2_REVIEW_PENDING`，只更新预测代码的 SHA256 绑定，训练配置、方法选择、统计方案与原有证据不变。旧配置原始字节保存在 [release_before_fix.json](../artifacts/pilot/g2_review_fix/release_before_fix.json)，原始 SHA256 不变。
 
 自动测试的 `G2_APPROVED` 只存在于测试内存对象，获批路径仅使用合成数组或模拟读取；不代表本项目已批准，也不触碰真实目标数据。未来正式批准必须由负责人在独立审批记录/提交中明确授予，再按既定接收流程交接；不能仅为运行预测而手动改状态。
+
+## 阶段 B 增量：source-only CORAL（预声明）
+
+负责人已在 [追加决定 7435733074](https://github.com/DakerDack/sdmix-domain-generalization-course/pull/2#issuecomment-7435733074) 授权第九个 CORAL，对应 [任务书](../tasks/stage_B_coral_codex_prompt.md)。原八方法 `ae752e0` 的审核与独立接收保持有效，新增实现需增量审核/接收。v1 配置原字节保留，新九方法候选为 [stage_b_final.v2.json](../configs/experiments/stage_b_final.v2.json)，仍 `FROZEN` / `G2_REVIEW_PENDING`。
+
+依据 [Deep CORAL §3.1](https://arxiv.org/html/1607.01719v1#S3.SS1)，在本项目中改为仅对齐源训练用户域。设本 batch 瓶颈特征 Z_g∈R^(n_g×d)，d=64，C_g=(Z_g−mean(Z_g))ᵀ(Z_g−mean(Z_g))/(n_g−1)。有效域集合 V={g:n_g≥2}，域对 P={{g,h}:g,h∈V,g<h}。L_align=mean_{P} ||C_g−C_h||_F²/(4d²)，L=CE(logits,y)+λ L_align。分类 CE 覆盖全部源训练锚点；协方差只使用本 batch 的有效源训练用户，不包含源验证或目标。无特征均值对齐、无矩阵求逆、无目标无标签输入。
+
+λ 在任何 CORAL 实验前固定为 **1.0**，不比较候选、不根据源验证重选权重。九方法共用原 CNN（26118 参数）、Adam、batch=128、源训练窗遍历及源验证最佳 Macro-F1 checkpoint 选择。正式预算仍 20 epoch×种子 7/17/27；新 [源预实验](../configs/experiments/stage_b_coral_pilot.v1.json) 预声明九方法同一 runner、种子 7、5 epoch，[真实 smoke](../configs/experiments/stage_b_coral_smoke.v1.json) 为 CORAL 单独 1 epoch，单独目录保存，不能混为额外正式训练预算。CORAL 不做 Mixup 配对或语义半径估计；原八方法计算路径保留。
+
+边界：n_g<2 的域不估计协方差；少于两个有效域（含空 batch）返回与特征计算图相连的零正则，分类项照常。奇异协方差有效且不加逆/抖动。非有限特征、无特征维、错位或非 int64 域 ID 及非法损失权重拒绝；非有限总损失/梯度仍由共同训练入口拒绝。自动测试覆盖手算协方差、域平移不变、同协方差零损失、正惩罚、有限非零梯度、空/小/缺域、零权重退化 ERM、实际源训练接口与新版本保护。
+
+本地 PyTorch 环境仍未安装成功，运行采用先前固定的云端 CPU 环境。先提交新增测试并观察未实现的预期失败，再实现并执行完整回归。运行前不报告成绩；所有真实源结果、失败和约束会追加到增量交接记录。历史 1.71 pp、独立接收 3.44 pp 的跨 runner 波动保留；本轮九方法同机源预实验不用于更改首次团队扩展选择。
