@@ -1,5 +1,7 @@
 # 阶段 B 交接记录（G2 待审核）
 
+> 原八方法接收版本 `ae752e0` 已由负责人审核、成员 B 独立接收并确认；后续 [追加决定](https://github.com/DakerDack/sdmix-domain-generalization-course/pull/2#issuecomment-7435733074) 要求在目标解封前补第九个 source-only CORAL。本文件保留八方法历史证据，新增实现、v2 配置和增量审核见 [handoff_B_coral.md](handoff_B_coral.md)。原签收不自动覆盖新增方法；尚未合并、打标签或批准真实目标评测。
+
 执行者：项目负责人；接收者：成员 B。阶段顺序仍为 G0→A→G1→B→G2→C→G3→报告/PPT→G4。负责人已授权开始 B；本交付不代表 G2 已由负责人和接收者验收，**阶段 C 与真实目标评测均未启动**。
 
 审核入口：[PR #2](https://github.com/DakerDack/sdmix-domain-generalization-course/pull/2)。数学、偏差及限制见 [method_spec.md](method_spec.md)。G1 数据、代码、配置、RF 结果均未修改。[正式配置](../configs/experiments/stage_b_final.v1.json) 固定所有训练参数、实现文件 SHA256、种子、指标、资源量测和最终目标输入契约；配置的 `gate` 保持 `G2_REVIEW_PENDING`。最终接收时用 PR 头提交的 `git rev-parse HEAD` 作为检出点，不将运行记录的合成 merge SHA 误当作里程碑标签。G2 通过后才由负责人合并并创建 `g2-method-v1`。
