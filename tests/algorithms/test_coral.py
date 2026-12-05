@@ -148,8 +148,9 @@ class CoralIntegrationTests(unittest.TestCase):
                 result = train_source('uci_har_to_pamap2', 'coral', 7, cfg, Path(tmp) / 'coral', source_root=root)
                 self.assertEqual(called.call_count, 1)
                 passed = called.call_args.args
-                np.testing.assert_allclose(passed[1].cpu().numpy().sum(axis=(0, 2)),
-                                           train.X.sum(axis=(0, 2)), atol=1e-5)
+                self.assertEqual(sorted(hashlib.sha256(row.tobytes()).hexdigest()
+                                        for row in passed[1].cpu().numpy()),
+                                 sorted(hashlib.sha256(row.tobytes()).hexdigest() for row in train.X))
                 self.assertEqual(set(passed[3].tolist()), {0, 1})
             erm = train_source('uci_har_to_pamap2', 'erm', 7, cfg, Path(tmp) / 'erm', source_root=root)
             self.assertEqual(result['resource']['parameters'], erm['resource']['parameters'])
