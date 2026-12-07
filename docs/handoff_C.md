@@ -9,6 +9,7 @@
 - tag：`g2-method-v2-coral`（tag object `c4722f365472ba53dbc3e324b174e34c8221673a`），指向 `1df3ca8`。
 - 批准配置：`configs/experiments/stage_b_final.v2.approved.json`，SHA256 `9e95c468cdecf7e0ee3ba80af5309fa8d5b4ab24ccdc6131355cbb430a526264`。
 - 阶段 C 正式运行：GitHub Actions run [47784913469](https://github.com/DakerDack/sdmix-domain-generalization-course/actions/runs/47784913469)，head `e581eda97bb290f7b8e111dadfd97c1563233645`，全部 job success。
+- 验证运行：[47788556177](https://github.com/DakerDack/sdmix-domain-generalization-course/actions/runs/47788556177) 全部 success；UCI→PAMAP2 九个方法目标指标与正式 run 逐值一致，PAMAP2→UCI 有 0–4.08 pp 跨 runner 波动，负结论不变。
 - 环境：Python 3.13.7、torch 2.8.0+cpu、numpy 2.3.4、scipy 1.16.3、pandas 2.3.3、scikit-learn 1.7.2；每方向训练在同一 job 内完成（AMD EPYC 9V45），目标推理在 evaluate job（Intel Xeon 6975P-C）；均 CPU 2 线程。
 - 训练：2 方向 × 9 方法 × 3 种子（7/17/27）× 20 epoch = **54 次 source-only 训练**。
 - 目标推理：54 个 CNN checkpoint + RF 2 方向 × 3 种子 = 60 组目标结果。
