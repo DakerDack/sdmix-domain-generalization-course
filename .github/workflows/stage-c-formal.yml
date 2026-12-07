@@ -1,0 +1,260 @@
+name: Stage C formal evaluation
+
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - 'analysis/**'
+      - 'experiments/final/**'
+      - '.github/workflows/stage-c-formal.yml'
+
+permissions:
+  contents: read
+
+env:
+  RELEASE: configs/experiments/stage_b_final.v2.approved.json
+  APPROVED_SHA256: 9e95c468cdecf7e0ee3ba80af5309fa8d5b4ab24ccdc6131355cbb430a526264
+  TAG: g2-method-v2-coral
+
+jobs:
+  train:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - direction: uci_har_to_pamap2
+            source: uci_har
+          - direction: pamap2_to_uci_har
+            source: pamap2
+    env:
+      DIRECTION: ${{ matrix.direction }}
+      SOURCE: ${{ matrix.source }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          fetch-tags: true
+          persist-credentials: false
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13.7'
+
+      - name: Verify G2 tag, approved config and CPU record
+        run: |
+          set -euo pipefail
+          mkdir -p .tools/stage-c
+          git fetch --tags --force
+          git merge-base --is-ancestor "$TAG^{}" HEAD
+          test "$(git rev-parse "$TAG^{}")" = "1df3ca828ed201c3baddfcbdf8e1e613dab273cf"
+          python - <<'PY'
+          import hashlib, json
+          path = 'configs/experiments/stage_b_final.v2.approved.json'
+          raw = open(path, 'rb').read()
+          print('approved_sha256=' + hashlib.sha256(raw).hexdigest())
+          assert hashlib.sha256(raw).hexdigest() == '9e95c468cdecf7e0ee3ba80af5309fa8d5b4ab24ccdc6131355cbb430a526264'
+          release = json.loads(raw)
+          assert release['status'] == 'FROZEN' and release['gate'] == 'G2_APPROVED'
+          cfg = release['training_config']
+          assert cfg['seeds'] == [7, 17, 27] and cfg['epochs'] == 20
+          assert len(cfg['methods']) == 9 and cfg['methods'][-1] == 'coral'
+          print('approved config: 9 methods, seeds 7/17/27, 20 epochs')
+          PY
+          lscpu > .tools/stage-c/cpu.txt
+          python -c 'import torch; print(torch.__config__.show())' > .tools/stage-c/torch-backend.txt
+
+      - name: Install pinned CPU environment
+        run: |
+          set -euo pipefail
+          python -m pip install --index-url https://download.pytorch.org/whl/cpu torch==2.8.0
+          python -m pip install --index-url https://pypi.org/simple -r configs/models/requirements-b.txt
+          python -m pip check > .tools/stage-c/pip-check.txt
+          python -m pip freeze > .tools/stage-c/environment.lock.txt
+
+      - name: Regression tests and source isolation
+        run: |
+          set -euo pipefail
+          python -m unittest discover -s tests/algorithms -p 'test_*.py' -v > .tools/stage-c/tests.txt 2>&1
+          python -m unittest discover -s tests/data -p 'test_*.py' -v > .tools/stage-c/data-tests.txt 2>&1
+          python -m unittest discover -s tests -p 'test_g0.py' -v > .tools/stage-c/g0-tests.txt 2>&1
+          python scripts/validate_scaffold.py > .tools/stage-c/scaffold.txt 2>&1
+
+      - name: Acquire only this direction's source release
+        run: |
+          set -euo pipefail
+          python - <<'PY' > .tools/stage-c/acquire.txt 2>&1
+          import os
+          from pathlib import Path
+          from src.data import acquire
+          acquire.OUTPUT = Path('.tools/stage-c/acquisition')
+          acquire.acquire(os.environ['SOURCE'])
+          PY
+          python -m src.data.smoke "$DIRECTION" > .tools/stage-c/source-smoke.txt 2>&1
+          test -z "$(git status --porcelain)"
+
+      - name: Run frozen nine-method 20-epoch source-only training
+        run: |
+          set -euo pipefail
+          python -u -m src.training.run "$DIRECTION" \
+            --config "$RELEASE" \
+            --output artifacts/results/checkpoints/g2_v1 \
+            2>&1 | tee .tools/stage-c/training.txt
+          python - <<'PY'
+          import json, os
+          from pathlib import Path
+          direction = os.environ['DIRECTION']
+          rows = sorted(Path('artifacts/results/checkpoints/g2_v1', direction).glob('*/*/result.json'))
+          assert len(rows) == 27, f'expected 27 runs, got {len(rows)}'
+          for path in rows:
+              row = json.loads(path.read_text())
+              assert row['status'] == 'PASS' and row['target_accessed'] is False
+              assert row['provenance']['working_tree_dirty'] is False
+              assert len(row['config']['methods']) == 9
+              assert row['config']['seeds'] == [7, 17, 27]
+          print(f'PASS: 27 source-only runs for {direction}; target NOT RUN')
+          PY
+
+      - name: Preserve source checkpoints and results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: stage-c-train-${{ matrix.direction }}-${{ github.run_id }}
+          path: artifacts/results/checkpoints/g2_v1
+          retention-days: 30
+          if-no-files-found: error
+
+      - name: Preserve logs including failures
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: stage-c-logs-${{ matrix.direction }}-${{ github.run_id }}
+          path: .tools/stage-c/
+          retention-days: 30
+          if-no-files-found: warn
+
+  evaluate:
+    needs: train
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          fetch-tags: true
+          persist-credentials: false
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13.7'
+
+      - name: Verify G2 tag and approved config
+        run: |
+          set -euo pipefail
+          mkdir -p .tools/stage-c
+          git fetch --tags --force
+          git merge-base --is-ancestor "$TAG^{}" HEAD
+          test "$(git rev-parse "$TAG^{}")" = "1df3ca828ed201c3baddfcbdf8e1e613dab273cf"
+          test "$(sha256sum "$RELEASE" | cut -d' ' -f1)" = "$APPROVED_SHA256"
+          lscpu > .tools/stage-c/cpu.txt
+
+      - name: Install pinned CPU environment
+        run: |
+          set -euo pipefail
+          python -m pip install --index-url https://download.pytorch.org/whl/cpu torch==2.8.0
+          python -m pip install --index-url https://pypi.org/simple -r configs/models/requirements-b.txt
+          python -m pip check > .tools/stage-c/pip-check.txt
+          python -m pip freeze > .tools/stage-c/environment.lock.txt
+
+      - name: Download source checkpoints
+        uses: actions/download-artifact@v4
+        with:
+          pattern: stage-c-train-*
+          path: artifacts/results/checkpoints/g2_v1
+          merge-multiple: true
+
+      - name: Verify all 54 checkpoints are present
+        run: |
+          set -euo pipefail
+          python - <<'PY'
+          from pathlib import Path
+          root = Path('artifacts/results/checkpoints/g2_v1')
+          directions = sorted(p.name for p in root.iterdir() if p.is_dir())
+          assert directions == ['pamap2_to_uci_har', 'uci_har_to_pamap2'], directions
+          for direction in directions:
+              count = len(list((root / direction).glob('*/*/best.pt')))
+              assert count == 27, (direction, count)
+          print('PASS: 54 checkpoints present')
+          PY
+
+      - name: Acquire both target source releases
+        run: |
+          set -euo pipefail
+          python - <<'PY' > .tools/stage-c/acquire.txt 2>&1
+          from pathlib import Path
+          from src.data import acquire
+          acquire.OUTPUT = Path('.tools/stage-c/acquisition')
+          acquire.acquire('uci_har')
+          acquire.acquire('pamap2')
+          PY
+          test -z "$(git status --porcelain)"
+
+      - name: Export and verify target NPZ manifests
+        run: |
+          set -euo pipefail
+          python -m analysis.export_target --target pamap2 --release "$RELEASE" \
+            --output data/processed/final/pamap2.npz \
+            --manifest artifacts/results/summary/target_manifest_pamap2.json
+          python -m analysis.export_target --target uci_har --release "$RELEASE" \
+            --output data/processed/final/uci_har.npz \
+            --manifest artifacts/results/summary/target_manifest_uci_har.json
+          python - <<'PY'
+          import json
+          for name, n, subjects in (('pamap2', 7199, 8), ('uci_har', 10299, 30)):
+              row = json.loads(open(f'artifacts/results/summary/target_manifest_{name}.json').read())
+              assert row['windows'] == n and len(row['subjects']) == subjects
+              assert row['normalizer_fitted_on_target'] is False
+              print(name, row['windows'], len(row['subjects']), row['output']['sha256'])
+          PY
+
+      - name: Evaluate 54 CNN checkpoints on target
+        run: |
+          set -euo pipefail
+          python -u -m analysis.evaluate_cnn_targets \
+            --checkpoints artifacts/results/checkpoints/g2_v1 \
+            --targets data/processed/final \
+            --release "$RELEASE" \
+            --output artifacts/results/raw 2>&1 | tee .tools/stage-c/evaluate-cnn.txt
+
+      - name: Evaluate frozen Stage A RF on target
+        run: |
+          set -euo pipefail
+          python -u -m analysis.evaluate_rf_targets \
+            --targets data/processed/final \
+            --release "$RELEASE" \
+            --output artifacts/results/raw 2>&1 | tee .tools/stage-c/evaluate-rf.txt
+
+      - name: Aggregate CNN and RF statistics
+        run: |
+          set -euo pipefail
+          python -m analysis.statistics --kind cnn \
+            --raw-root artifacts/results/raw \
+            --out artifacts/results/summary/statistics_cnn.json \
+            --csv artifacts/results/summary/metrics_cnn.csv
+          python -m analysis.statistics --kind rf --methods random_forest --comparisons '' \
+            --raw-root artifacts/results/raw \
+            --out artifacts/results/summary/statistics_rf.json \
+            --csv artifacts/results/summary/metrics_rf.csv
+
+      - name: Preserve raw target results, summaries and logs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: stage-c-results-${{ github.run_id }}
+          path: |
+            artifacts/results/raw/
+            artifacts/results/summary/
+            .tools/stage-c/
+          retention-days: 30
+          if-no-files-found: warn
