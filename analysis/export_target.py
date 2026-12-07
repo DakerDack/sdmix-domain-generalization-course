@@ -25,11 +25,11 @@ import numpy as np
 from src.data.preprocess import TRAIN, VALID, combine
 from src.data.source import load_source
 
-# The target dataset is the *source* dataset of the opposite direction:
-# uci_har_to_pamap2 loads PAMAP2; pamap2_to_uci_har loads UCI-HAR.
+# The target dataset is the *source* dataset of the direction whose source is
+# that dataset: uci_har_to_pamap2 loads UCI-HAR; pamap2_to_uci_har loads PAMAP2.
 TARGET_DIRECTION = {
-    'pamap2': 'uci_har_to_pamap2',
-    'uci_har': 'pamap2_to_uci_har',
+    'pamap2': 'pamap2_to_uci_har',
+    'uci_har': 'uci_har_to_pamap2',
 }
 EXPECTED = {
     'pamap2': {'windows': 7199, 'subjects': 8},
