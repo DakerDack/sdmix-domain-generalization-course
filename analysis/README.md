@@ -9,6 +9,13 @@ RELEASE=configs/experiments/stage_b_final.v2.approved.json
 The approved config must be `status=FROZEN` and `gate=G2_APPROVED`. The scripts
 never train, tune, or select on target data.
 
+**Access governance**: real target commands are only for an explicitly authorized
+manual run (`workflow_dispatch` with `mode=target` and
+`authorization=G3_TARGET_EVAL`). Ordinary pull-request CI runs only
+`tests/analysis` synthetic checks and G1 regression; it does not acquire,
+export or evaluate target data. Do not rerun target evaluation just to update
+documentation.
+
 ## 1. Export target NPZ (after tag `g2-method-v2-coral` and data audit)
 
 ```bash
@@ -26,6 +33,19 @@ python -m analysis.export_target \
 Expected: UCI-HAR 30 subjects / 10299 windows; PAMAP2 8 subjects / 7199 windows.
 The manifest records the NPZ SHA256, subject/window/class counts and source archive
 fingerprint. No target normalization is fitted.
+
+In CI, write manifests to a run-specific path (for example
+`.tools/stage-c/manifests/`) so the committed official-run manifests are not
+overwritten, then verify composition:
+
+```bash
+python -m analysis.integrity --target pamap2 \
+  --new .tools/stage-c/manifests/target_manifest_pamap2.json \
+  --committed artifacts/results/summary/target_manifest_pamap2.json
+```
+
+The NPZ container SHA is recorded for evidence but is not compared across runs,
+because zip metadata can change between otherwise identical exports.
 
 ## 2. Source-only formal training (54 runs)
 
@@ -100,12 +120,25 @@ python -m analysis.figures \
 resources into one reviewed summary and five CSV tables. `figures.py` generates
 fig1-fig9 and `figure_manifest.json` from that summary; no hand-edited numbers.
 
-## 6. Outputs
+## 6. Static and synthetic checks
+
+```bash
+python -m unittest discover -s tests/analysis -p 'test_*.py' -v
+```
+
+`tests/analysis` covers the export gate (pending/missing approval refused before
+source load), target direction mapping, manifest composition checks, and the
+subject-equal bootstrap/estimand entry. These tests use synthetic arrays only and
+run in ordinary pull-request CI.
+
+## 7. Outputs
 
 - `artifacts/results/summary/target_manifest_*.json`
 - `artifacts/results/summary/statistics_cnn.json`, `metrics_cnn.csv`
 - `artifacts/results/summary/statistics_rf.json`, `metrics_rf.csv`
 - `artifacts/results/summary/formal_summary.json` and `table_*.csv`
 - `artifacts/figures/fig1..fig9` and `figure_manifest.json`
+- `artifacts/results/g3_v1/`: permanent lightweight evidence archive for the first
+  formal run (60 target JSONs, 54 source result JSONs, manifests, checksums).
 - `artifacts/results/raw/` and `artifacts/results/checkpoints/` are gitignored;
-  only small reviewed summaries and figures are committed.
+  only small reviewed summaries, figures and the `g3_v1` archive are committed.

@@ -1,8 +1,14 @@
 """Stage C aggregation and paired subject bootstrap.
 
-DRAFT for member B. Reads real target result JSONs produced by
-src.training.predict (CNN) or the RF target evaluator. It never reads
-target features/labels directly; it only aggregates saved predictions.
+Reads real target result JSONs produced by `src.training.predict` (CNN) or
+the RF target evaluator. It never reads target features/labels directly; it
+only aggregates saved predictions.
+
+Estimand note: the bootstrap in `comparisons_for` averages Macro-F1 within
+each target subject over the fixed seed set, then treats subjects as the
+independent unit. The resulting difference/CI is an **equal-weight subject
+mean difference**, not a confidence interval for the pooled-window Macro-F1
+in the main table, and it does not include seed-to-seed variance.
 
 Expected layout:
 
@@ -138,9 +144,20 @@ def comparisons_for(records, direction, selected, requested, n_bootstrap, bootst
         b = by_method[second]['subject_seed_average']
         names = sorted(set(a) & set(b))
         for metric in ('macro_f1', 'balanced_accuracy'):
+            first_values = by_method[first]['seed_summary'][metric]['values']
+            second_values = by_method[second]['seed_summary'][metric]['values']
+            pooled = (float(np.mean(np.asarray(first_values) - np.asarray(second_values)))
+                      if len(first_values) == len(second_values) else None)
             result[f'{first} - {second} / {metric}'] = {
                 'direction': direction, 'metric': metric,
                 'subjects': names,
+                'estimand': 'equal_weight_subject_mean_difference',
+                'subject_value': f'{metric} averaged over the fixed seed set',
+                'pooled_window_seed_mean_difference': pooled,
+                'pooled_window_note': ('mean over seeds of the pooled-window difference; '
+                                       'this is the main-table-style difference, not the '
+                                       'subject-bootstrap target'),
+                'seed_variance_in_ci': False,
                 **paired_bootstrap([a[name][metric] for name in names],
                                    [b[name][metric] for name in names],
                                    n_bootstrap, bootstrap_seed),
@@ -191,6 +208,14 @@ def main():
         'directions': records, 'comparisons': comparisons,
         'bootstrap': {'n': args.bootstrap, 'seed': args.bootstrap_seed,
                       'unit': 'target subjects; each subject averaged over seeds'},
+        'comparison_estimand': {
+            'unit': 'target subject',
+            'subject_value': 'Macro-F1 averaged over the fixed seed set',
+            'seed_variance_in_ci': False,
+            'pooled_window_difference_reported_separately': True,
+            'note': ('Subject-equal differences/CI are not a confidence interval for the '
+                     'pooled-window Macro-F1 in the main table.'),
+        },
     }
     args.out.parent.mkdir(parents=True, exist_ok=True)
     args.out.write_text(json.dumps(output, indent=2, ensure_ascii=False) + '\n', encoding='utf-8')

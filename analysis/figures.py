@@ -92,7 +92,7 @@ def main():
         ax.set_xticklabels([METHOD_LABELS[m] for m in METHODS], rotation=35, ha='right')
         ax.set_title(DIRECTION_LABELS[direction])
         ax.set_ylim(0, 100)
-        ax.axhline(100 / 6, color='grey', ls='--', lw=1, label='chance (1/6)')
+        # No idealized 1/6 line: no measured random baseline was run.
         ax.grid(axis='y', alpha=0.25)
     axes[0].set_ylabel('Macro-F1 (%)')
     axes[0].legend(fontsize=8)
@@ -112,7 +112,7 @@ def main():
     ax.set_xticklabels([METHOD_LABELS[m] for m in METHODS], rotation=35, ha='right')
     ax.set_ylabel('Target Macro-F1 (%)')
     ax.set_ylim(0, max(30, max(max(target_values(summary, d, 'macro_f1')) for d in DIRECTIONS) * 1.2))
-    ax.axhline(100 / 6, color='grey', ls='--', lw=1, label='chance (1/6)')
+    # No idealized 1/6 line: no measured random baseline was run.
     ax.legend(fontsize=8)
     ax.grid(axis='y', alpha=0.25)
     ax.set_title('Cross-dataset target Macro-F1 (mean +/- seed SD, seeds 7/17/27)')
@@ -130,7 +130,7 @@ def main():
     ax.set_xticklabels([METHOD_LABELS[m] for m in METHODS], rotation=35, ha='right')
     ax.set_ylabel('Target Balanced Accuracy (%)')
     ax.set_ylim(0, max(40, max(max(target_values(summary, d, 'balanced_accuracy')) for d in DIRECTIONS) * 1.2))
-    ax.axhline(100 / 6, color='grey', ls='--', lw=1, label='chance (1/6)')
+    # No idealized 1/6 line: no measured random baseline was run.
     ax.legend(fontsize=8)
     ax.grid(axis='y', alpha=0.25)
     ax.set_title('Cross-dataset target Balanced Accuracy')

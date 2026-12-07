@@ -2,6 +2,20 @@ name: Stage C formal evaluation
 
 on:
   workflow_dispatch:
+    inputs:
+      mode:
+        description: 'static (no target) or target (authorized real target evaluation)'
+        required: true
+        default: static
+        type: choice
+        options:
+          - static
+          - target
+      authorization:
+        description: 'Type G3_TARGET_EVAL to authorize real target evaluation'
+        required: false
+        default: ''
+        type: string
   pull_request:
     paths:
       - 'analysis/**'
@@ -17,7 +31,48 @@ env:
   TAG: g2-method-v2-coral
 
 jobs:
+  static:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          fetch-tags: true
+          persist-credentials: false
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13.7'
+
+      - name: Install audit dependencies only (no torch, no target access)
+        run: |
+          set -euo pipefail
+          mkdir -p .tools/stage-c-static
+          python -m pip install --index-url https://pypi.org/simple -r configs/data/requirements-audit.txt
+          python -m pip check > .tools/stage-c-static/pip-check.txt
+          python -m pip freeze > .tools/stage-c-static/environment.lock.txt
+
+      - name: Synthetic and static regression (no target data)
+        run: |
+          set -euo pipefail
+          python -m compileall -q analysis
+          python -m unittest discover -s tests/analysis -p 'test_*.py' -v > .tools/stage-c-static/analysis-tests.txt 2>&1
+          python -m unittest discover -s tests/data -p 'test_*.py' -v > .tools/stage-c-static/data-tests.txt 2>&1
+          python -m unittest discover -s tests -p 'test_g0.py' -v > .tools/stage-c-static/g0-tests.txt 2>&1
+          python scripts/validate_scaffold.py > .tools/stage-c-static/scaffold.txt 2>&1
+          git diff --exit-code g1-data-v1 -- src/data src/baselines configs/data tests/data artifacts/baselines artifacts/data_manifest docs/handoff_A.md docs/g1_acceptance.md
+
+      - name: Preserve static logs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: stage-c-static-${{ github.run_id }}
+          path: .tools/stage-c-static/
+          retention-days: 30
+
   train:
+    if: github.event_name == 'workflow_dispatch' && inputs.mode == 'target' && inputs.authorization == 'G3_TARGET_EVAL'
     runs-on: ubuntu-24.04
     timeout-minutes: 120
     strategy:
@@ -76,6 +131,7 @@ jobs:
       - name: Regression tests and source isolation
         run: |
           set -euo pipefail
+          python -m unittest discover -s tests/analysis -p 'test_*.py' -v > .tools/stage-c/analysis-tests.txt 2>&1
           python -m unittest discover -s tests/algorithms -p 'test_*.py' -v > .tools/stage-c/tests.txt 2>&1
           python -m unittest discover -s tests/data -p 'test_*.py' -v > .tools/stage-c/data-tests.txt 2>&1
           python -m unittest discover -s tests -p 'test_g0.py' -v > .tools/stage-c/g0-tests.txt 2>&1
@@ -136,6 +192,7 @@ jobs:
 
   evaluate:
     needs: train
+    if: github.event_name == 'workflow_dispatch' && inputs.mode == 'target' && inputs.authorization == 'G3_TARGET_EVAL'
     runs-on: ubuntu-24.04
     timeout-minutes: 120
     steps:
@@ -211,19 +268,12 @@ jobs:
           python -m analysis.export_target --target uci_har --release "$RELEASE" \
             --output data/processed/final/uci_har.npz \
             --manifest .tools/stage-c/manifests/target_manifest_uci_har.json
-          python - <<'PY'
-          import json
-          from pathlib import Path
-          for name, n, subjects in (('pamap2', 7199, 8), ('uci_har', 10299, 30)):
-              row = json.loads(Path(f'.tools/stage-c/manifests/target_manifest_{name}.json').read_text())
-              committed = json.loads(Path(f'artifacts/results/summary/target_manifest_{name}.json').read_text())
-              assert row['windows'] == n and len(row['subjects']) == subjects
-              assert row['normalizer_fitted_on_target'] is False
-              assert row['windows'] == committed['windows']
-              assert row['subjects'] == committed['subjects']
-              assert row['per_class'] == committed['per_class']
-              print(name, row['windows'], len(row['subjects']), row['output']['sha256'])
-          PY
+          python -m analysis.integrity --target pamap2 \
+            --new .tools/stage-c/manifests/target_manifest_pamap2.json \
+            --committed artifacts/results/summary/target_manifest_pamap2.json
+          python -m analysis.integrity --target uci_har \
+            --new .tools/stage-c/manifests/target_manifest_uci_har.json \
+            --committed artifacts/results/summary/target_manifest_uci_har.json
 
       - name: Evaluate 54 CNN checkpoints on target
         run: |

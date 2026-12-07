@@ -1,14 +1,15 @@
 """Stage C target export: frozen G1 windows -> NPZ contract.
 
-DRAFT for member B. Do not run or commit before the owner publishes a
-config with status=FROZEN and gate=G2_APPROVED. The script deliberately
-refuses to run otherwise, and it never fits normalization on the target.
+Requires the approved release (`status=FROZEN`, `gate=G2_APPROVED`) and
+refuses otherwise before any target read. It never fits normalization on
+the target. This entry is executed only in an explicitly authorized target
+evaluation, not in ordinary pull-request CI.
 
 Run from the repository root, for example:
 
     python -m analysis.export_target \
         --target pamap2 \
-        --release configs/experiments/stage_b_final.v1.json \
+        --release configs/experiments/stage_b_final.v2.approved.json \
         --output data/processed/final/pamap2.npz \
         --manifest artifacts/results/summary/target_manifest_pamap2.json
 """

@@ -1,15 +1,16 @@
 """Evaluate frozen CNN checkpoints on the exported target NPZ.
 
-DRAFT for member B. This only calls the frozen src.training.predict entry,
-which enforces status=FROZEN and gate=G2_APPROVED before any checkpoint or
-target read. It never selects or tunes anything on the target.
+This only calls the frozen `src.training.predict` entry, which enforces
+`status=FROZEN` and `gate=G2_APPROVED` before any checkpoint or target read.
+It never selects or tunes anything on the target. It is executed only in an
+explicitly authorized target evaluation, not in ordinary pull-request CI.
 
 Run from the repository root:
 
     python -m analysis.evaluate_cnn_targets \
         --checkpoints artifacts/results/checkpoints/g2_v1 \
         --targets data/processed/final \
-        --release configs/experiments/stage_b_final.v1.json \
+        --release configs/experiments/stage_b_final.v2.approved.json \
         --output artifacts/results/raw
 """
 

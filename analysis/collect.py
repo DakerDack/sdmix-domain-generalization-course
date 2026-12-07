@@ -205,7 +205,19 @@ def main():
                 for index, value in enumerate(output['directions'][direction]['target'][method]['predicted_distribution']):
                     writer.writerow([direction, method, index, value])
 
-    print(f'wrote {args.out} and five tables under {args.out.parent}')
+    with (args.out.parent / 'table_comparisons.csv').open('w', newline='', encoding='utf-8') as stream:
+        writer = csv.writer(stream)
+        writer.writerow(['direction', 'comparison', 'metric', 'pooled_window_seed_mean_difference',
+                         'subject_equal_point_estimate', 'subject_bootstrap_ci_low',
+                         'subject_bootstrap_ci_high', 'n_subjects', 'estimand', 'seed_variance_in_ci'])
+        for key, row in output['comparisons'].items():
+            writer.writerow([row['direction'], key, row['metric'],
+                             row.get('pooled_window_seed_mean_difference'),
+                             row['point_estimate'], row['ci_low'], row['ci_high'],
+                             row['n_subjects'], row.get('estimand'),
+                             row.get('seed_variance_in_ci')])
+
+    print(f'wrote {args.out} and six tables under {args.out.parent}')
 
 
 if __name__ == '__main__':

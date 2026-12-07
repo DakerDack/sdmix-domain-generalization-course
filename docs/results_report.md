@@ -1,6 +1,6 @@
 # 阶段 C 正式结果报告：UCI-HAR ↔ PAMAP2 跨数据集迁移
 
-**一句话结论**：在冻结的 source-only 协议下，九种深度方法和 Random Forest 的源域验证 Macro-F1 为 75.7–92.5%，但跨数据集目标 Macro-F1 仅 2.2–22.5%，预测塌缩到 `lying`；这是腰部手机与胸部 IMU 之间轴向/位置域偏移导致的**严重负迁移**，不是可宣称的性能提升。
+**一句话结论**：在冻结的 source-only 协议下，九种深度方法和 Random Forest 的源域验证 Macro-F1 为 75.7–92.5%，但跨数据集目标 Macro-F1 仅 2.2–22.5%，预测塌缩到 `lying`；有数据支持的主要假设是腰部手机与胸部 IMU 之间的轴向/位置差异，但本阶段未做因果隔离，不能排除活动执行、佩戴、采样等其他因素。这是**严重负迁移**，不是可宣称的性能提升。
 
 - 正式运行：[run 47784913469](https://github.com/DakerDack/sdmix-domain-generalization-course/actions/runs/47784913469)
 - 批准配置：`stage_b_final.v2.approved.json`，SHA256 `9e95c468...`
@@ -39,7 +39,7 @@ RQ3：这些差异在两个迁移方向、不同用户和类别上是否稳定�
 
 ![Source vs target](../artifacts/figures/fig1_source_vs_target_macro_f1.png)
 
-*Fig. 1：源验证与目标测试 Macro-F1。源域 75.7–92.5%，目标域 2.2–22.5%；红色为目标，虚线为六类随机水平 16.7%。*
+*Fig. 1：源验证与目标测试 Macro-F1。源域 75.7–92.5%，目标域 2.2–22.5%；红色为目标。本轮没有运行随机基线，图中不画 1/6 参考线，避免把理想化数值当作实际随机成绩。*
 
 | 方法 | UCI→PAMAP2 源 | UCI→PAMAP2 目标 | PAMAP2→UCI 源 | PAMAP2→UCI 目标 |
 |---|---:|---:|---:|---:|
@@ -60,7 +60,7 @@ RQ3：这些差异在两个迁移方向、不同用户和类别上是否稳定�
 
 ![Balanced accuracy](../artifacts/figures/fig3_target_balanced_accuracy.png)
 
-*Fig. 3：目标 Balanced Accuracy；所有方法均接近或低于 1/6。*
+*Fig. 3：目标 Balanced Accuracy；所有方法数值都很低。本轮没有运行随机基线，1/6 不应被当作实际随机成绩。*
 
 完整 Accuracy、每类 P/R/F1、每受试者结果见 `artifacts/results/summary/table_main.csv`、`table_per_class.csv`、`table_subjects.csv`。
 
@@ -76,39 +76,40 @@ RQ3：这些差异在两个迁移方向、不同用户和类别上是否稳定�
 
 *Fig. 5：代表性方法的行归一化混淆矩阵。walking/sitting/standing 的召回几乎为 0，错误集中到 `lying`。*
 
-### 5.2 根因：传感器位置/轴向差异
+### 5.2 有数据支持的主要假设：传感器位置/轴向差异
 
 源训练归一化统计：
 
 - UCI-HAR（腰部手机）：mean `[7.892, 0.282, 0.848]`，scale `[4.056, 3.831, 3.505]`；重力主要在第 1 轴。
 - PAMAP2（胸部 IMU）：mean `[0.533, 7.937, 0.689]`，scale `[1.390, 4.018, 4.723]`；重力主要在第 2 轴。
 
-两套设备的局部轴近似相差约 90°。G1 协议明确“保留设备局部轴序和重力分量”，没有做人体坐标对齐；因此 source-only 模型学到的重力方向/姿态特征无法迁移，目标输入落到了训练分布之外。这个偏移不是通过换随机种子或调参能解决的。
+两套设备的局部轴近似相差约 90°。G1 协议明确“保留设备局部轴序和重力分量”，没有做人体坐标对齐；一个可能机制是 source-only 模型学到的重力方向/姿态特征无法迁移，目标输入落到了训练分布之外。**本阶段没有做因果隔离实验**，不能排除活动执行、佩戴方式、采样/滤波、时序/标签等因素；“换随机种子或调参不能解决”只是基于当前固定协议和负结果的判断，不是因果证明。
 
 ### 5.3 Random Forest 与 CORAL
 
 - RF 的 36 维时/频特征同样依赖轴向和重力方向；目标 Macro-F1 仅 7.80 / 6.44%，与 CNN 的塌缩一致，说明问题在输入分布而非某个网络结构。
 - CORAL 只在**源训练用户域之间**对齐协方差，不使用目标数据；目标 9.16 / 4.10%，与 ERM 接近，符合其设计边界。它不是目标域自适应方法。
 
-### 5.4 扩展比较
+### 5.4 扩展比较：两种估计量
 
-配对受试者 bootstrap（10,000 次，seed 20261204，95% CI）：
+**主表总体差** = 全目标窗口 Macro-F1 的三种子平均之差；**等权受试者点估计** = 每个受试者内跨种子平均 Macro-F1 后，对受试者等权平均的差。受试者 bootstrap（10,000 次，seed 20261204，95% percentile CI）只描述后者；**它不是主表总体差的置信区间，也不包含种子间方差**。
 
-| 方向 | 比较 | 差值 (pp) | 95% CI | 受试者 |
-|---|---|---:|---|---:|
-| UCI→PAMAP2 | SDMix − Mixup | +6.46 | [+3.79, +8.84] | 8 |
-| UCI→PAMAP2 | SDMix-A+B − SDMix | -1.53 | [-3.95, +0.87] | 8 |
-| PAMAP2→UCI | SDMix-A − SDMix | -3.44 | [-3.85, -3.05] | 30 |
+| 方向 | 比较（Macro-F1） | 主表总体差 (pp) | 等权受试者点估计 (pp) | 受试者 bootstrap 95% CI (pp) | n |
+|---|---|---:|---:|---|---:|
+| UCI→PAMAP2 | SDMix − Mixup | +7.398 | +6.463 | [+3.792, +8.841] | 8 |
+| UCI→PAMAP2 | SDMix-A+B − SDMix | -1.750 | -1.531 | [-3.951, +0.873] | 8 |
+| PAMAP2→UCI | SDMix-A − SDMix | -3.493 | -3.436 | [-3.846, -3.054] | 30 |
 
-- `SDMix − Mixup` 在 UCI→PAMAP2 上为正，但两者都远低于随机水平，不能解释为实用增益。
-- 固定选择的扩展在 PAMAP2→UCI 上显著低于 SDMix；没有目标收益。
+- `SDMix − Mixup` 在 UCI→PAMAP2 上两种估计都为正，但两者都远低于源验证和实用水平，不能解释为实用增益。
+- UCI→PAMAP2 的 `SDMix-A+B − SDMix` CI 包含 0；在这个固定三种子、受试者等权估计量下没有稳定差异。
+- PAMAP2→UCI 的 `SDMix-A − SDMix` 在该估计量下 CI 低于 0；这只描述固定种子下受试者等权的差异，不能外推到新种子/新受试者，也不能当作主表总体指标的置信区间。
 - 目标是描述性最终评测；没有根据这些结果回头改方法、调参或重选扩展。
 
 ## 6. 消融与资源
 
 ![Ablation](../artifacts/figures/fig8_target_ablation.png)
 
-*Fig. 8：原论文组件（ERM/Mixup/Semantic/Margin/SDMix）与团队扩展（SDMix/A/B/A+B/CORAL）的目标 Macro-F1；所有柱均接近随机。*
+*Fig. 8：原论文组件（ERM/Mixup/Semantic/Margin/SDMix）与团队扩展（SDMix/A/B/A+B/CORAL）的目标 Macro-F1；所有柱数值都很低。*
 
 ![Resources](../artifacts/figures/fig9_resource_target_pareto.png)
 
@@ -132,9 +133,10 @@ RQ3：这些差异在两个迁移方向、不同用户和类别上是否稳定�
 
 ## 8. 可复现性与限制
 
-- 所有数值来自 run 47784913469 的真实 JSON；图表由 `analysis/figures.py` 从 `formal_summary.json` 生成，没有手工编辑数值。
+- 所有数值来自 **首轮正式 run 47784913469** 的真实 JSON；图表由 `analysis/figures.py` 从 `formal_summary.json` 生成，没有手工编辑数值。
 - 目标 NPZ 清单、SHA256、用户/窗口/类别计数在 `artifacts/results/summary/target_manifest_*.json`。
-- 54 次训练、60 组目标结果、三种子、配对 bootstrap 均可从 `analysis/README.md` 的命令重跑。
+- **持久证据**：`artifacts/results/g3_v1/` 归档首轮正式 run 的 60 个目标结果 JSON、54 个源训练 result JSON、目标清单副本、`evidence.sha256` 和 `README.md`；不含原始 NPZ、模型权重或原始数据。验证 run 47788556177 / 47790198985 仅作重复性检查，不覆盖正式结果。
+- 54 次训练、60 组目标结果、三种子、受试者等权 bootstrap 均可从 `analysis/README.md` 的命令重跑；普通 PR CI 只跑静态/合成回归，真实目标评测需手动授权。
 - 限制：PAMAP2 目标仅 8 位受试者，CI 宽；重叠窗不是独立观测；跨 runner 数值波动存在；鲁棒性扰动、GPU 一致性、完整论文准确率 NOT RUN。
 - 负结果和失败记录保留；没有把 NOT RUN 写成 PASS。
 

@@ -1,14 +1,15 @@
 """Evaluate the frozen Stage A Random Forest on the exported target NPZ.
 
-DRAFT for member B. This fills the gap that src.training.predict only
-supports CNN checkpoints. The RF candidate is the Stage A frozen selection;
-no target-based selection, tuning, or normalization is performed.
+This fills the gap that `src.training.predict` only supports CNN checkpoints.
+The RF candidate is the Stage A frozen selection; no target-based selection,
+tuning, or normalization is performed. It is executed only in an explicitly
+authorized target evaluation, not in ordinary pull-request CI.
 
 Run from the repository root after G2_APPROVED:
 
     python -m analysis.evaluate_rf_targets \
         --targets data/processed/final \
-        --release configs/experiments/stage_b_final.v1.json \
+        --release configs/experiments/stage_b_final.v2.approved.json \
         --output artifacts/results/raw
 """
 
