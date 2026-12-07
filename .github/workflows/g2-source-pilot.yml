@@ -1,0 +1,104 @@
+name: G2 source-only method pilot
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - 'src/models/**'
+      - 'src/algorithms/**'
+      - 'src/training/**'
+      - 'tests/algorithms/**'
+      - 'configs/models/**'
+      - 'configs/experiments/**'
+      - '.github/workflows/g2-source-pilot.yml'
+permissions:
+  contents: read
+jobs:
+  source-pilot:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - direction: uci_har_to_pamap2
+            source: uci_har
+          - direction: pamap2_to_uci_har
+            source: pamap2
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13.7'
+      - name: Prepare pinned CPU environment
+        run: |
+          set -euo pipefail
+          mkdir -p artifacts/pilot/ci
+          python -m pip install --index-url https://download.pytorch.org/whl/cpu torch==2.8.0
+          python -m pip install --index-url https://pypi.org/simple -r configs/models/requirements-b.txt
+          python -m pip check
+          python -m pip freeze > artifacts/pilot/ci/environment.lock.txt
+      - name: Verify math, gradients, source isolation, and end-to-end training
+        run: |
+          set -euo pipefail
+          python -m coverage run --source=src.models.cnn,src.algorithms.sdmix,src.training.run,src.training.predict -m unittest discover -s tests/algorithms -p 'test_*.py' -v 2>&1 | tee artifacts/pilot/ci/tests.txt
+          python -m coverage report --fail-under=80 -m > artifacts/pilot/ci/coverage.txt
+          python -m unittest discover -s tests/data -p 'test_*.py' -v > artifacts/pilot/ci/data-tests.txt 2>&1
+          python scripts/validate_scaffold.py > artifacts/pilot/ci/scaffold.txt
+      - name: Acquire only this job's source release and run frozen pilot
+        env:
+          DIRECTION: ${{ matrix.direction }}
+          SOURCE: ${{ matrix.source }}
+        run: |
+          set -euo pipefail
+          python -u -m src.data.acquire "$SOURCE" > artifacts/pilot/ci/acquire.txt 2>&1
+          python -u -m src.data.smoke "$DIRECTION" > artifacts/pilot/ci/source-smoke.txt 2>&1
+          python -u -m src.training.run "$DIRECTION" 2>&1 | tee artifacts/pilot/ci/training.txt
+          python - <<'PY'
+          import json, os
+          from pathlib import Path
+          source = Path('artifacts/pilot/runs/stage_b_v1') / os.environ['DIRECTION']
+          destination = Path('artifacts/pilot/ci/results')
+          destination.mkdir(parents=True)
+          for path in source.glob('*/*/result.json'):
+              row = json.loads(path.read_text())
+              assert row['status'] == 'PASS' and row['target_accessed'] is False
+              (destination / (row['method'] + '.json')).write_text(path.read_text())
+          assert len(list(destination.glob('*.json'))) == 8
+          PY
+      - name: Preserve small logs and metrics, including failures
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: g2-source-${{ matrix.direction }}-${{ github.run_id }}
+          path: artifacts/pilot/ci/
+          retention-days: 30
+  author-dsads:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13.7'
+      - name: Install pinned CPU dependencies
+        run: |
+          python -m pip install --index-url https://download.pytorch.org/whl/cpu torch==2.8.0
+          python -m pip install --index-url https://pypi.org/simple -r configs/models/requirements-b.txt
+      - name: Check official loss parity and attempt real rebuilt DSADS training
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          mkdir -p artifacts/pilot/author_check
+          python -u -m src.training.author_check --rebuild-and-run 2>&1 | tee artifacts/pilot/author_check/run.txt
+      - name: Preserve original-code audit and failure evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: g2-author-dsads-${{ github.run_id }}
+          path: artifacts/pilot/author_check/
+          retention-days: 30
