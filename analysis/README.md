@@ -79,10 +79,33 @@ Primary comparisons: `sdmix - mixup` and `selected_extension - sdmix`
 10000 paired subject resamples, seed 20261204, 95% percentile CI. Seeds are not
 treated as independent subjects; overlapping windows are not independent.
 
-## 5. Outputs
+## 5. Report tables and figures
+
+```bash
+python -m analysis.collect \
+  --train-root artifacts/results/checkpoints/g2_v1 \
+  --raw-root artifacts/results/raw \
+  --summary-root artifacts/results/summary \
+  --out artifacts/results/summary/formal_summary.json \
+  --run-id 47784913469
+
+python -m analysis.figures \
+  --summary artifacts/results/summary/formal_summary.json \
+  --stats artifacts/results/summary/statistics_cnn.json \
+  --out artifacts/figures \
+  --run-id 47784913469
+```
+
+`collect.py` joins source validation, target metrics, per-class/subject results and
+resources into one reviewed summary and five CSV tables. `figures.py` generates
+fig1-fig9 and `figure_manifest.json` from that summary; no hand-edited numbers.
+
+## 6. Outputs
 
 - `artifacts/results/summary/target_manifest_*.json`
 - `artifacts/results/summary/statistics_cnn.json`, `metrics_cnn.csv`
 - `artifacts/results/summary/statistics_rf.json`, `metrics_rf.csv`
+- `artifacts/results/summary/formal_summary.json` and `table_*.csv`
+- `artifacts/figures/fig1..fig9` and `figure_manifest.json`
 - `artifacts/results/raw/` and `artifacts/results/checkpoints/` are gitignored;
-  only small reviewed summaries are committed.
+  only small reviewed summaries and figures are committed.
