@@ -10,6 +10,7 @@ from pathlib import Path
 
 from src.performance_recovery.hhar_qualification_v1.metadata import project, summarize, split_role, allowed_member
 from src.performance_recovery.hhar_qualification_v1.audit_metadata import run
+from src.performance_recovery.hhar_qualification_v1.acquire_metadata_archive import acquire
 
 CFG = json.loads(Path('configs/performance_recovery/hhar_qualification_v1/access.json').read_text(encoding='utf8'))
 HEADER = b'Index,Arrival_Time,Creation_Time,x,y,z,User,Model,Device,gt\n'
@@ -99,6 +100,34 @@ class MetadataTests(unittest.TestCase):
                 with patch('subprocess.check_output', return_value=b' M changed'):
                     with self.assertRaisesRegex(ValueError, 'clean committed tree'):
                         run('f' * 40)
+            finally:
+                os.chdir(previous)
+
+    def test_acquisition_uses_official_zip_and_only_readme_documentation(self):
+        previous = Path.cwd()
+        payload = io.BytesIO()
+        with zipfile.ZipFile(payload, 'w') as archive:
+            archive.writestr('readme.txt', 'Synthetic metadata documentation')
+            archive.writestr('Watch_accelerometer.csv', b'MUST_NOT_BE_INTERPRETED')
+        with tempfile.TemporaryDirectory() as temporary:
+            try:
+                os.chdir(temporary)
+                config_file = Path('configs/performance_recovery/hhar_qualification_v1/access.json')
+                config_file.parent.mkdir(parents=True)
+                config_file.write_text(json.dumps(CFG), encoding='utf8')
+                response = io.BytesIO(payload.getvalue())
+                response.status = 200
+                response.url = CFG['official_activity_alternative']
+                with patch('urllib.request.urlopen', return_value=response) as request:
+                    acquire()
+                self.assertEqual(request.call_args.args[0], CFG['official_activity_alternative'])
+                root = Path('.tools/hhar_qualification_v1')
+                info = json.loads((root / 'acquisition.json').read_text(encoding='utf8'))
+                self.assertEqual(info['activity_sha256'], hashlib.sha256(payload.getvalue()).hexdigest())
+                docs = json.loads((root / 'documentation.json').read_text(encoding='utf8'))
+                self.assertEqual(set(docs), {'readme.txt'})
+                with self.assertRaises(FileExistsError):
+                    acquire()
             finally:
                 os.chdir(previous)
 

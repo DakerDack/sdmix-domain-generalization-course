@@ -7,7 +7,7 @@ on:
   workflow_dispatch:
     inputs:
       authorization:
-        description: 'Enter DSADS_RESEARCH for the fixed public author benchmark only'
+        description: 'DSADS_RESEARCH author benchmark; HHAR_METADATA approved P-H0 metadata only'
         required: true
         type: string
 permissions:
@@ -32,6 +32,30 @@ jobs:
       - run: python -m unittest discover -s tests/algorithms -v
       - run: python -m unittest discover -s tests/analysis -v
       - run: python -m unittest discover -s tests/performance_recovery -v
+  hhar-metadata:
+    if: github.event_name == 'workflow_dispatch' && inputs.authorization == 'HHAR_METADATA' && github.ref == 'refs/heads/research/dg-performance-recovery'
+    needs: synthetic
+    timeout-minutes: 25
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with: {fetch-depth: 0}
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.13.7'}
+      - name: Official HHAR activity archive, no still or watch reads
+        run: python -u -m src.performance_recovery.hhar_qualification_v1.acquire_metadata_archive
+      - name: Frozen metadata projection only, no models or signal decoding
+        run: python -u -m src.performance_recovery.hhar_qualification_v1.audit_metadata --freeze-commit "$GITHUB_SHA"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: hhar-qualification-metadata-only
+          include-hidden-files: true
+          retention-days: 90
+          path: |
+            .tools/hhar_qualification_v1/acquisition.json
+            .tools/hhar_qualification_v1/documentation.json
+            .tools/hhar_qualification_v1/metadata/**
   author-benchmark:
     if: github.event_name == 'workflow_dispatch' && inputs.authorization == 'DSADS_RESEARCH' && github.ref == 'refs/heads/research/dg-performance-recovery'
     needs: synthetic
