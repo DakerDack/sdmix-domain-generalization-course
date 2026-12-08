@@ -11,7 +11,8 @@ from .common import write
 
 def main():
     snapshot()
-    root=Path('.tools/recovery');archive=root/'dsads_256.zip'
+    root=Path('.tools/recovery');root.mkdir(parents=True,exist_ok=True)
+    archive=root/'dsads_256.zip'
     if not archive.exists():
         partial=archive.with_suffix('.zip.partial')
         with urlopen('https://archive.ics.uci.edu/static/public/256/daily+and+sports+activities.zip',timeout=60) as response,partial.open('wb') as stream:

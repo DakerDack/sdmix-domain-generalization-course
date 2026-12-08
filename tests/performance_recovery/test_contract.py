@@ -1,6 +1,8 @@
 import unittest
 from pathlib import Path
 import tempfile
+import os
+import io
 import numpy as np
 from unittest.mock import patch
 from src.performance_recovery.common import config, deny_holdout
@@ -10,6 +12,18 @@ from src.performance_recovery.numeric import canonical
 
 
 class ContractTests(unittest.TestCase):
+    def test_acquisition_creates_root_and_rejects_incomplete_archive(self):
+        from src.performance_recovery.author_data import main
+        previous=Path.cwd()
+        with tempfile.TemporaryDirectory() as directory:
+            try:
+                os.chdir(directory)
+                with patch('src.performance_recovery.author_data.snapshot'),patch('src.performance_recovery.author_data.urlopen',return_value=io.BytesIO(b'incomplete')):
+                    with self.assertRaisesRegex(ValueError,'DSADS archive mismatch'):main()
+                self.assertEqual(Path('.tools/recovery/dsads_256.zip.partial').read_bytes(),b'incomplete')
+                self.assertFalse(Path('.tools/recovery/dsads_256.zip').exists())
+            finally:os.chdir(previous)
+
     def test_canonical_layout_and_reduction_are_identical(self):
         x=np.random.default_rng(7).normal(size=(12,64,3)).astype(np.float32).transpose(0,2,1)
         self.assertFalse(x.flags.c_contiguous)

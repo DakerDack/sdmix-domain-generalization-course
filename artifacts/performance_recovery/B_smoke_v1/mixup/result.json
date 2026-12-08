@@ -1,0 +1,546 @@
+{
+  "status": "PASS",
+  "scope": "source-only pilot/development, not final target evaluation",
+  "started_utc": "2026-12-08T09:01:47.192190+00:00",
+  "direction": "pamap2_to_uci_har",
+  "method": "mixup",
+  "seed": 7,
+  "config": {
+    "version": "stage-b-source-pilot-v1",
+    "status": "PREREGISTERED_SOURCE_ONLY",
+    "data_config": "configs/data/stage_a.v1.json",
+    "data_config_sha256": "650555d8a384119706b3de640bb4d1e764369fc4d6b825afd4b8467f71168e08",
+    "label_contract_sha256": "bdc3169ce38e84a3ddb17165775c2cc699e88ba5ad1dda9964200ce6dd5d1e49",
+    "directions": [
+      "uci_har_to_pamap2",
+      "pamap2_to_uci_har"
+    ],
+    "methods": [
+      "erm",
+      "mixup",
+      "semantic_mixup",
+      "margin_mixup",
+      "sdmix",
+      "sdmix_ab",
+      "coral"
+    ],
+    "seeds": [
+      7,
+      17,
+      27
+    ],
+    "epochs": 1,
+    "batch_size": 128,
+    "learning_rate": 0.001,
+    "weight_decay": 0.0005,
+    "bottleneck": 64,
+    "alpha": 0.2,
+    "gamma": 1.0,
+    "top_k": 2,
+    "robust_quantile": 0.9,
+    "robust_shrink": 10.0,
+    "radius_momentum": 0.8,
+    "same_class_probability": 0.5,
+    "radius_update_epochs": 1,
+    "selection_split": "source_validation",
+    "selection_metric": "macro_f1",
+    "checkpoint_tie_break": "earliest_epoch",
+    "extension_selection": "per-direction best source-validation Macro-F1 of sdmix_a,sdmix_b,sdmix_ab; tie uses listed order; always retain all results",
+    "device": "cpu",
+    "threads": 2,
+    "inference_repeats": 10,
+    "target_evaluation": "NOT_ALLOWED_IN_STAGE_B",
+    "coral_weight": 1.0
+  },
+  "config_sha256": "59380ebc2d921592f9a3ff2babbd61abe94abae29bc878538fcc1f026f7f992a",
+  "provenance": {
+    "commit": "021f7563834492a054f771276c828d8babf2c226",
+    "working_tree_dirty": false,
+    "code": [
+      {
+        "path": "src/algorithms/coral.py",
+        "bytes": 2161,
+        "sha256": "0768bf90feea42c787bbe5b2a62c6f1199494730b919b26cf60bf08ddc4fc47c"
+      },
+      {
+        "path": "src/algorithms/sdmix.py",
+        "bytes": 6485,
+        "sha256": "d3c52d91fd12150102fb301e6e4b00ebb5ee93522da56ed99bdfcf850efd94d7"
+      },
+      {
+        "path": "src/models/cnn.py",
+        "bytes": 888,
+        "sha256": "10e98fc14d38d858f691322da30f66abb6f6650509496a385f3f91283a2fe9df"
+      },
+      {
+        "path": "src/training/author_check.py",
+        "bytes": 9536,
+        "sha256": "eb8a108f2a592cbfcdc6b47ba968cbb321c28b00d5d1ad993692320ff611e5ab"
+      },
+      {
+        "path": "src/training/predict.py",
+        "bytes": 3953,
+        "sha256": "5fc85768fba9b1562635a2a4ecfb7d04c7375feb78d2e72cae99075d0110de76"
+      },
+      {
+        "path": "src/training/run.py",
+        "bytes": 12878,
+        "sha256": "f8cf00dfb85cff11710c114cd6437c5dfecf48cf34c2c759124183bc803c563f"
+      }
+    ],
+    "environment": {
+      "torch": "2.8.0+cpu",
+      "numpy": "2.3.4",
+      "scipy": "1.16.3",
+      "pandas": "2.3.3",
+      "scikit-learn": "1.7.2"
+    },
+    "python": "3.13.3",
+    "platform": "Windows-11-10.0.22631-SP0"
+  },
+  "data_config": {
+    "path": "configs/data/stage_a.v1.json",
+    "bytes": 646,
+    "sha256": "650555d8a384119706b3de640bb4d1e764369fc4d6b825afd4b8467f71168e08"
+  },
+  "source_archive_recomputed": {
+    "path": "data/raw/pamap2/pamap2_231.zip",
+    "bytes": 688226940,
+    "sha256": "76b3580bd5a804121f507717cb498c66a312ef5c774f4a78ac470e6558add352"
+  },
+  "source_summary": {
+    "train_shape": [
+      3464,
+      3,
+      64
+    ],
+    "validation_shape": [
+      1862,
+      3,
+      64
+    ],
+    "train_domains": 4,
+    "validation_domains": 2
+  },
+  "normalization": {
+    "mean": [
+      0.5485367975321968,
+      7.811560432601477,
+      1.6596831006175257
+    ],
+    "scale": [
+      1.1543016457660777,
+      4.4308609502967045,
+      4.252558815184722
+    ],
+    "fit_subjects": [
+      "pamap2:105",
+      "pamap2:106",
+      "pamap2:107",
+      "pamap2:108"
+    ],
+    "train_windows": 3464
+  },
+  "best": {
+    "epoch": 1,
+    "metrics": {
+      "accuracy": 0.7411385606874329,
+      "macro_f1": 0.7136775080197726,
+      "balanced_accuracy": 0.7052069796877131,
+      "windows": 1862,
+      "confusion": [
+        [
+          326,
+          8,
+          4,
+          5,
+          8,
+          0
+        ],
+        [
+          81,
+          95,
+          1,
+          11,
+          14,
+          0
+        ],
+        [
+          40,
+          7,
+          144,
+          15,
+          18,
+          0
+        ],
+        [
+          0,
+          6,
+          0,
+          393,
+          14,
+          0
+        ],
+        [
+          0,
+          2,
+          0,
+          222,
+          102,
+          0
+        ],
+        [
+          1,
+          7,
+          0,
+          12,
+          6,
+          320
+        ]
+      ],
+      "classes": {
+        "walking": {
+          "precision": 0.7276785714285714,
+          "recall": 0.9287749287749287,
+          "f1": 0.8160200250312891,
+          "support": 351
+        },
+        "upstairs": {
+          "precision": 0.76,
+          "recall": 0.47029702970297027,
+          "f1": 0.581039755351682,
+          "support": 202
+        },
+        "downstairs": {
+          "precision": 0.9664429530201343,
+          "recall": 0.6428571428571429,
+          "f1": 0.7721179624664879,
+          "support": 224
+        },
+        "sitting": {
+          "precision": 0.5972644376899696,
+          "recall": 0.9515738498789347,
+          "f1": 0.7338935574229691,
+          "support": 413
+        },
+        "standing": {
+          "precision": 0.6296296296296297,
+          "recall": 0.3128834355828221,
+          "f1": 0.4180327868852459,
+          "support": 326
+        },
+        "lying": {
+          "precision": 1.0,
+          "recall": 0.9248554913294798,
+          "f1": 0.960960960960961,
+          "support": 346
+        }
+      }
+    }
+  },
+  "by_source_subject": {
+    "pamap2:103": {
+      "accuracy": 0.7861205915813424,
+      "macro_f1": 0.7675439174352218,
+      "balanced_accuracy": 0.7623186372356829,
+      "windows": 879,
+      "confusion": [
+        [
+          153,
+          0,
+          4,
+          2,
+          4,
+          0
+        ],
+        [
+          2,
+          61,
+          1,
+          3,
+          9,
+          0
+        ],
+        [
+          6,
+          0,
+          88,
+          7,
+          14,
+          0
+        ],
+        [
+          0,
+          1,
+          0,
+          207,
+          7,
+          0
+        ],
+        [
+          0,
+          2,
+          0,
+          111,
+          27,
+          0
+        ],
+        [
+          0,
+          4,
+          0,
+          5,
+          6,
+          155
+        ]
+      ],
+      "classes": {
+        "walking": {
+          "precision": 0.9503105590062112,
+          "recall": 0.9386503067484663,
+          "f1": 0.9444444444444444,
+          "support": 163
+        },
+        "upstairs": {
+          "precision": 0.8970588235294118,
+          "recall": 0.8026315789473685,
+          "f1": 0.8472222222222222,
+          "support": 76
+        },
+        "downstairs": {
+          "precision": 0.946236559139785,
+          "recall": 0.7652173913043478,
+          "f1": 0.8461538461538461,
+          "support": 115
+        },
+        "sitting": {
+          "precision": 0.6179104477611941,
+          "recall": 0.9627906976744186,
+          "f1": 0.7527272727272727,
+          "support": 215
+        },
+        "standing": {
+          "precision": 0.40298507462686567,
+          "recall": 0.19285714285714287,
+          "f1": 0.2608695652173913,
+          "support": 140
+        },
+        "lying": {
+          "precision": 1.0,
+          "recall": 0.9117647058823529,
+          "f1": 0.9538461538461539,
+          "support": 170
+        }
+      }
+    },
+    "pamap2:104": {
+      "accuracy": 0.7009155645981688,
+      "macro_f1": 0.6657258186421924,
+      "balanced_accuracy": 0.6639892082556962,
+      "windows": 983,
+      "confusion": [
+        [
+          173,
+          8,
+          0,
+          3,
+          4,
+          0
+        ],
+        [
+          79,
+          34,
+          0,
+          8,
+          5,
+          0
+        ],
+        [
+          34,
+          7,
+          56,
+          8,
+          4,
+          0
+        ],
+        [
+          0,
+          5,
+          0,
+          186,
+          7,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          111,
+          75,
+          0
+        ],
+        [
+          1,
+          3,
+          0,
+          7,
+          0,
+          165
+        ]
+      ],
+      "classes": {
+        "walking": {
+          "precision": 0.6027874564459931,
+          "recall": 0.9202127659574468,
+          "f1": 0.728421052631579,
+          "support": 188
+        },
+        "upstairs": {
+          "precision": 0.5964912280701754,
+          "recall": 0.2698412698412698,
+          "f1": 0.37158469945355194,
+          "support": 126
+        },
+        "downstairs": {
+          "precision": 1.0,
+          "recall": 0.5137614678899083,
+          "f1": 0.6787878787878788,
+          "support": 109
+        },
+        "sitting": {
+          "precision": 0.5758513931888545,
+          "recall": 0.9393939393939394,
+          "f1": 0.7140115163147792,
+          "support": 198
+        },
+        "standing": {
+          "precision": 0.7894736842105263,
+          "recall": 0.4032258064516129,
+          "f1": 0.5338078291814946,
+          "support": 186
+        },
+        "lying": {
+          "precision": 1.0,
+          "recall": 0.9375,
+          "f1": 0.967741935483871,
+          "support": 176
+        }
+      }
+    }
+  },
+  "history": [
+    {
+      "epoch": 1,
+      "mean_loss": 0.9420728789908546,
+      "source_validation": {
+        "accuracy": 0.7411385606874329,
+        "macro_f1": 0.7136775080197726,
+        "balanced_accuracy": 0.7052069796877131,
+        "windows": 1862,
+        "confusion": [
+          [
+            326,
+            8,
+            4,
+            5,
+            8,
+            0
+          ],
+          [
+            81,
+            95,
+            1,
+            11,
+            14,
+            0
+          ],
+          [
+            40,
+            7,
+            144,
+            15,
+            18,
+            0
+          ],
+          [
+            0,
+            6,
+            0,
+            393,
+            14,
+            0
+          ],
+          [
+            0,
+            2,
+            0,
+            222,
+            102,
+            0
+          ],
+          [
+            1,
+            7,
+            0,
+            12,
+            6,
+            320
+          ]
+        ],
+        "classes": {
+          "walking": {
+            "precision": 0.7276785714285714,
+            "recall": 0.9287749287749287,
+            "f1": 0.8160200250312891,
+            "support": 351
+          },
+          "upstairs": {
+            "precision": 0.76,
+            "recall": 0.47029702970297027,
+            "f1": 0.581039755351682,
+            "support": 202
+          },
+          "downstairs": {
+            "precision": 0.9664429530201343,
+            "recall": 0.6428571428571429,
+            "f1": 0.7721179624664879,
+            "support": 224
+          },
+          "sitting": {
+            "precision": 0.5972644376899696,
+            "recall": 0.9515738498789347,
+            "f1": 0.7338935574229691,
+            "support": 413
+          },
+          "standing": {
+            "precision": 0.6296296296296297,
+            "recall": 0.3128834355828221,
+            "f1": 0.4180327868852459,
+            "support": 326
+          },
+          "lying": {
+            "precision": 1.0,
+            "recall": 0.9248554913294798,
+            "f1": 0.960960960960961,
+            "support": 346
+          }
+        }
+      },
+      "elapsed_s": 0.6761962000018684
+    }
+  ],
+  "target_accessed": false,
+  "checkpoint_sha256": "b6ff621e24dee347d1233ab8f06558ef9dc597ef5f5abd6f71240dd7ca011079",
+  "resource": {
+    "device": "cpu",
+    "threads": 2,
+    "parameters": 26118,
+    "training_seconds": 0.6811902000008558,
+    "epoch_seconds": [
+      0.6761962000018684
+    ],
+    "batch_inference_us_per_window": 33.525026852046366,
+    "peak_cuda_bytes": null,
+    "checkpoint_bytes": 111909
+  }
+}
