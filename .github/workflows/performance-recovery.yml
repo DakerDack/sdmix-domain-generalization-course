@@ -7,7 +7,7 @@ on:
   workflow_dispatch:
     inputs:
       authorization:
-        description: 'DSADS_RESEARCH author benchmark; HHAR_METADATA approved P-H0 metadata only'
+        description: 'DSADS_RESEARCH benchmark; HHAR_METADATA scan; HHAR_METADATA_SUMMARY existing metadata only'
         required: true
         type: string
 permissions:
@@ -56,6 +56,33 @@ jobs:
             .tools/hhar_qualification_v1/acquisition.json
             .tools/hhar_qualification_v1/documentation.json
             .tools/hhar_qualification_v1/metadata/**
+  hhar-metadata-summary:
+    if: github.event_name == 'workflow_dispatch' && inputs.authorization == 'HHAR_METADATA_SUMMARY' && github.ref == 'refs/heads/research/dg-performance-recovery'
+    needs: synthetic
+    permissions:
+      contents: read
+      actions: read
+    timeout-minutes: 8
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with: {fetch-depth: 0}
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.13.7'}
+      - uses: actions/download-artifact@v4
+        with:
+          name: hhar-qualification-metadata-only
+          run-id: 48076311756
+          github-token: ${{ github.token }}
+          path: .tools/hhar_qualification_v1/downloaded
+      - name: Compact already acquired metadata, never reopen original CSV
+        run: python -u -m src.performance_recovery.hhar_qualification_v1.summarize_metadata
+      - uses: actions/upload-artifact@v4
+        with:
+          name: hhar-qualification-summary-only
+          include-hidden-files: true
+          retention-days: 90
+          path: .tools/hhar_qualification_v1/summary/**
   author-benchmark:
     if: github.event_name == 'workflow_dispatch' && inputs.authorization == 'DSADS_RESEARCH' && github.ref == 'refs/heads/research/dg-performance-recovery'
     needs: synthetic

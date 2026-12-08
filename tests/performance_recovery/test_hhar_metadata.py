@@ -11,6 +11,8 @@ from pathlib import Path
 from src.performance_recovery.hhar_qualification_v1.metadata import project, summarize, split_role, allowed_member
 from src.performance_recovery.hhar_qualification_v1.audit_metadata import run
 from src.performance_recovery.hhar_qualification_v1.acquire_metadata_archive import acquire
+from src.performance_recovery.hhar_qualification_v1.qualify import qualify
+from src.performance_recovery.hhar_qualification_v1.summarize_metadata import run as compact_metadata
 
 CFG = json.loads(Path('configs/performance_recovery/hhar_qualification_v1/access.json').read_text(encoding='utf8'))
 HEADER = b'Index,Arrival_Time,Creation_Time,x,y,z,User,Model,Device,gt\n'
@@ -128,6 +130,55 @@ class MetadataTests(unittest.TestCase):
                 self.assertEqual(set(docs), {'readme.txt'})
                 with self.assertRaises(FileExistsError):
                     acquire()
+            finally:
+                os.chdir(previous)
+
+    def test_all_user_model_six_class_cells_required_without_dropping(self):
+        data = {'rows': 432000, 'unlabelled_rows': 0, 'counts': [], 'segments': []}
+        for u in CFG['expected_users']:
+            for m in CFG['expected_models']:
+                for label in CFG['expected_native_labels']:
+                    for i in [1, 2]:
+                        data['counts'].append({'user': u, 'model': m, 'device': m + '_' + str(i),
+                                               'label': label, 'rows': 1000})
+                    data['segments'].append({'user': u, 'model': m, 'label': label,
+                                              'creation_start': 0, 'creation_stop': 30000000000})
+        result = qualify(data, CFG)
+        self.assertEqual(result['passed_cells'], 216)
+        self.assertTrue(result['coverage_gate_under_frozen_raw_time_convention'])
+        data['counts'] = [r for r in data['counts'] if (r['user'], r['model'], r['label']) != ('h', 'samsungold', 'stand')]
+        result = qualify(data, CFG)
+        self.assertEqual(result['required_cells'], 216)
+        self.assertEqual(result['passed_cells'], 215)
+        self.assertFalse(result['coverage_gate_under_frozen_raw_time_convention'])
+        self.assertEqual(len(result['missing_instance_cells']), 2)
+
+    def test_compact_existing_metadata_without_any_zip_or_csv(self):
+        previous = Path.cwd()
+        data = summarize(io.BytesIO(HEADER + b'1,1,1,NEVER,\xff,HIDDEN,a,nexus4,nexus4_1,sit\n'), CFG)
+        # Exercise two timing-summary updates using synthetic metadata only.
+        data['segments'][0]['creation_stop'] = 40000000000
+        data['segments'][0]['arrival_stop'] = 40001
+        data['segments'].append(dict(data['segments'][0]))
+        with tempfile.TemporaryDirectory() as temporary:
+            try:
+                os.chdir(temporary)
+                config_file = Path('configs/performance_recovery/hhar_qualification_v1/access.json')
+                config_file.parent.mkdir(parents=True)
+                config_file.write_text(json.dumps(CFG), encoding='utf8')
+                root = Path('.tools/hhar_qualification_v1/downloaded')
+                (root / 'metadata').mkdir(parents=True)
+                for name in ['acquisition.json', 'documentation.json', 'metadata/execution.json']:
+                    (root / name).write_text('{}', encoding='utf8')
+                for name in ['Phones_accelerometer', 'Phones_gyroscope']:
+                    (root / 'metadata' / (name + '.json')).write_text(json.dumps(data), encoding='utf8')
+                compact_metadata()
+                output = Path('.tools/hhar_qualification_v1/summary')
+                result = json.loads((output / 'Phones_accelerometer_metadata.json').read_text(encoding='utf8'))
+                self.assertEqual(result['counts'], data['counts'])
+                self.assertEqual(result['segments_aggregated'][0]['segments'], 2)
+                self.assertNotIn('HIDDEN', json.dumps(result))
+                self.assertFalse(list(Path('.').rglob('*.csv')))
             finally:
                 os.chdir(previous)
 
