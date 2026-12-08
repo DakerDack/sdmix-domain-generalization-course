@@ -1,0 +1,30 @@
+{
+  "version": "hhar-temporal-v1",
+  "phase": "P-H0.1_METADATA_ONLY",
+  "base_commit": "8c71dad61ba722825537f720423a9e1838bc4238",
+  "authorization_comment": 7520401859,
+  "input_root": ".tools/hhar_qualification_v1/downloaded/metadata",
+  "inputs": {
+    "Phones_accelerometer.json": "17c5df69f5e8a6fc5dd5bb47959d0aa8d16e6aff436e6e587c88005367069f9f",
+    "Phones_gyroscope.json": "d934f35807dd2f3f7287faa8437d3e910650f97ebab5dd1c175b69d78c906907"
+  },
+  "source_grain": "Per-user/model/instance conservative block endpoints, counts and aggregated increment histograms. Not a row-level seven-column table.",
+  "allowed_metadata_fields": ["user", "model", "device", "label", "segment", "rows", "row_start", "row_stop", "index_start", "index_stop", "creation_start", "creation_stop", "arrival_start", "arrival_stop", "counts", "clocks", "missing_metadata"],
+  "budget": {"existing_full_json_scans_per_sensor": 1, "raw_downloads": 0, "raw_csv_scans": 0, "signal_decodes": 0, "reconstruction_candidates_maximum": 1, "model_fits": 0, "probes": 0, "smokes": 0},
+  "diagnostics": [
+    "Verify SHA256 and reconcile rows, group counts, old 216-cell coverage and 17 missing instance-class cells",
+    "Count index and clock changes within observed endpoints and same-key successive block boundaries; distinguish endpoint observations from unavailable interior samples",
+    "Check repeated endpoint Index/timestamp/metadata identities, near-zero Index reset-like transitions and large creation-time drops; do not label physical reset or duplicate signal without evidence",
+    "Check file-row interval overlap across different devices and same-key inversions; global interleaving alone cannot explain per-key reverse transitions",
+    "Report index/creation/arrival extents, label transitions and fixed gap conditions by user/model/device; mark unknown acquisition session IDs",
+    "Demonstrate loss of row-level Index uniqueness by a synthetic pair with exactly identical retained H0 summaries",
+    "Recompute old raw-time rule for all216 cells and nominal 2.56e9-span slot counts/short-block proportions; slots are not certified sample windows or independent durations"
+  ],
+  "old_rule": {"minimum_rows": 1000, "minimum_max_creation_span_raw": 30000000000, "nominal_window_span_raw": 2560000000, "max_creation_step_raw": 1000000000, "max_arrival_step_raw": 2000, "time_units": "ns/ms documentary convention, actual device calibration not certified"},
+  "candidate_family": "At most one session-local order repair, only if independent session boundaries, unique sample identifiers, clock units and full row support can be established before candidate freeze",
+  "candidate_freeze": "Separate commit after investigation; if prerequisites fail, record candidate=null and all216 reconstructed qualifications NOT_EVALUABLE, never create a fictitious PASS count",
+  "acceptance": ["All216 cells reported without deleting users/models/classes", "Original H0 NO and143/216 remain unchanged", "A reliable candidate must conserve exact samples, isolate whole user/model groups and avoid crossing independently verified sessions/labels/discontinuities", "Higher sorted coverage is not evidence of correct reconstruction"],
+  "partition": {"train_users": ["a","b","c","d","e"], "validation_users": ["f","g"], "test_users": ["h","i"], "train_models": ["nexus4","s3"], "validation_models": ["s3mini"], "test_models": ["samsungold"], "other_cross_cells": "quarantine"},
+  "stop": "If row-level identity or independent session/clock reference remains unknown, TEMPORAL_RECONSTRUCTION_UNVERIFIED, no order transform, no signal or training. Propose at most one bounded next metadata feasibility action then stop.",
+  "P_H1": "NOT_AUTHORIZED", "USC_HAD": "HOLDOUT_NOT_OPENED", "G4": "NOT_AUTHORIZED"
+}

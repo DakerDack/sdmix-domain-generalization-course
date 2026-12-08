@@ -1,0 +1,53 @@
+{
+  "version": "hhar-qualification-v1-metadata-access",
+  "authorization": "PR8 formal review 7518743905 and current user P-H0 instruction",
+  "phase": "P-H0_METADATA_ONLY",
+  "training_authorized": false,
+  "base_commit": "72ac31aee7c0aafeaf62f5026570ae6599648105",
+  "official_download": "https://archive.ics.uci.edu/static/public/344/heterogeneity+activity+recognition.zip",
+  "official_activity_alternative": "https://archive.ics.uci.edu/ml/machine-learning-databases/00344/Activity%20recognition%20exp.zip",
+  "local_quarantine": ".tools/hhar_qualification_v1/raw",
+  "documentation_basenames": ["README.txt", "Readme.txt", "readme.txt", "README.md", "readme.md", "readme"],
+  "csv_members": ["Activity recognition exp/Phones_accelerometer.csv", "Activity recognition exp/Phones_gyroscope.csv", "Phones_accelerometer.csv", "Phones_gyroscope.csv"],
+  "csv_header": ["Index", "Arrival_Time", "Creation_Time", "x", "y", "z", "User", "Model", "Device", "gt"],
+  "decoded_columns": [0, 1, 2, 6, 7, 8, 9],
+  "signal_columns_never_decoded_or_converted": [3, 4, 5],
+  "max_line_bytes": 4096,
+  "expected_users": ["a", "b", "c", "d", "e", "f", "g", "h", "i"],
+  "expected_models": ["nexus4", "s3", "s3mini", "samsungold"],
+  "expected_native_labels": ["bike", "sit", "stand", "walk", "stairsup", "stairsdown"],
+  "unlabelled_tokens": ["", "null"],
+  "continuity": {
+    "creation_time_unit_hypothesis": "nanoseconds on device clock, documentary confirmation required",
+    "arrival_time_unit_hypothesis": "milliseconds, documentary confirmation required",
+    "creation_gap_raw_units": 1000000000,
+    "arrival_gap_raw_units": 2000,
+    "split_on": ["label change", "nonpositive Creation_Time increment", "negative Arrival_Time increment", "creation or arrival gap above fixed threshold"],
+    "physical_session_truth": "UNKNOWN; derived segments are conservative local metadata continuity blocks, not recovered collection sessions or cross-device synchronization"
+  },
+  "coverage_qualification": {
+    "primary_sensor": "Phones_accelerometer.csv",
+    "all_published_users_and_models_required": true,
+    "all_six_native_classes_required": true,
+    "minimum_rows_per_user_model_class": 1000,
+    "minimum_longest_contiguous_creation_span_raw_units": 30000000000,
+    "minimum_distinct_instances_per_model_over_dataset": 2,
+    "individual_instance_gaps_reported_not_hidden": true,
+    "signal_finiteness_and_usable_windows": "NOT_INSPECTED_NOT_CERTIFIED",
+    "gyro_coverage_is_diagnostic_only_not_primary_eligibility": true,
+    "no_reselect_users_models_classes_after_counts": true
+  },
+  "proposed_partition_for_metadata_feasibility_only": {
+    "train_users": ["a", "b", "c", "d", "e"],
+    "validation_users": ["f", "g"],
+    "test_users": ["h", "i"],
+    "train_models": ["nexus4", "s3"],
+    "validation_models": ["s3mini"],
+    "test_models": ["samsungold"],
+    "off_diagonal_user_model_cells": "QUARANTINE; no cross-side borrowing",
+    "holdout_release": "NOT_CREATED_NOT_AUTHORIZED"
+  },
+  "output_allowlist": ["file fingerprints and ZIP directory metadata", "User/Model/Device/gt counts and missingness", "local timestamp minima/maxima and increment histograms", "continuity segments and row locators", "qualification and split-coverage checks"],
+  "forbidden": ["x/y/z decoding, numeric conversion, missingness, moments, correlations or plots", "feature arrays or windows", "still or watch CSV reads", "predictions, metrics or model fits", "target hardware calibration or whole-test distribution normalization", "USC-HAD access"],
+  "stop": "Deliver YES/NO and protocol/budget draft; no P-H1 training until separate approval"
+}

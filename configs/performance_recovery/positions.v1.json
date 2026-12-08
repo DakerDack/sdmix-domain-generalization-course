@@ -1,0 +1,217 @@
+{
+  "version": "recovery-positions-v1",
+  "status": "PREREGISTERED_SOURCE_ONLY",
+  "parent_plan_sha256": "36ecf2203f0dd4c5f60cf5acb314ada38acc829588b47e4eb552ff230b4bc27c",
+  "positions": [
+    "wrist",
+    "chest",
+    "ankle"
+  ],
+  "methods": [
+    "erm",
+    "sdmix",
+    "balanced_erm",
+    "balanced_sdmix"
+  ],
+  "seeds": [
+    7,
+    17,
+    27
+  ],
+  "folds": [
+    {
+      "fold": 0,
+      "train": [
+        105,
+        106,
+        107,
+        108
+      ],
+      "validation": [
+        103,
+        104
+      ],
+      "outer": [
+        101,
+        102
+      ]
+    },
+    {
+      "fold": 1,
+      "train": [
+        105,
+        106,
+        107,
+        108
+      ],
+      "validation": [
+        101,
+        102
+      ],
+      "outer": [
+        103,
+        104
+      ]
+    },
+    {
+      "fold": 2,
+      "train": [
+        103,
+        104,
+        107,
+        108
+      ],
+      "validation": [
+        101,
+        102
+      ],
+      "outer": [
+        105,
+        106
+      ]
+    },
+    {
+      "fold": 3,
+      "train": [
+        103,
+        104,
+        105,
+        106
+      ],
+      "validation": [
+        101,
+        102
+      ],
+      "outer": [
+        107,
+        108
+      ]
+    }
+  ],
+  "uci_subjects": {
+    "train": [
+      1,
+      3,
+      5,
+      6,
+      7,
+      8,
+      11,
+      14,
+      15,
+      16,
+      17,
+      19,
+      21,
+      22,
+      23,
+      25,
+      26,
+      27,
+      28,
+      29,
+      30
+    ],
+    "validation": [
+      2,
+      4,
+      9,
+      10,
+      12,
+      13,
+      18,
+      20,
+      24
+    ]
+  },
+  "data": "all six common labels, native m/s^2, G1 25Hz/64 rules; unchanged audited cache",
+  "isolation": "one PAM position excluded from ALL training/validation; ALL positions of outer PAM people excluded; UCI train/validation subject groups remain disjoint",
+  "strategies": [
+    "source location then subject balanced sampling",
+    "worst source-location macro-F1 checkpoint selection"
+  ],
+  "normalization": "common empirical float64 channel mean/std from train people and allowed source positions only, canonical C-float32; same for all variants",
+  "sampling": {
+    "controls": "empirical uniform windows with replacement",
+    "balanced": "uniform source location, uniform source person within that location, uniform window within person-location",
+    "SDMix_partner": "same sampler distribution conditional on different person-location domain; controls uniform alternative-domain window"
+  },
+  "domain": "dataset:subject and sensor position pair",
+  "model": "same G2 ActivityCNN bottleneck64, 26118 parameters",
+  "training": {
+    "datasets": [
+      "uci_har",
+      "pamap2"
+    ],
+    "position": {
+      "uci_har": "waist",
+      "pamap2": "chest"
+    },
+    "methods": [
+      "erm",
+      "mixup",
+      "semantic_mixup",
+      "margin_mixup",
+      "sdmix",
+      "sdmix_ab",
+      "coral"
+    ],
+    "epochs": 20,
+    "batch_size": 128,
+    "learning_rate": 0.001,
+    "weight_decay": 0.0005,
+    "bottleneck": 64,
+    "alpha": 0.2,
+    "gamma": 1.0,
+    "top_k": 2,
+    "coral_weight": 1.0,
+    "robust_quantile": 0.9,
+    "robust_shrink": 10.0,
+    "radius_momentum": 0.8,
+    "same_class_probability": 0.5,
+    "radius_update_epochs": 1,
+    "threads": 2,
+    "device": "cpu",
+    "selection": "inner held-out subject macro-F1; earliest epoch tie; outer data materialized after selected checkpoint",
+    "full_runs": 147,
+    "smoke_runs": 7,
+    "smoke_epochs": 1,
+    "representation": "native raw axes, canonical C-contiguous float32; training-only float64 mean/std",
+    "domain": "source subject",
+    "independence": "exploratory group-out, already-seen development people"
+  },
+  "budget": {
+    "full_runs": 144,
+    "smoke_runs": 4,
+    "smoke": "chest-out fold0 seed7, each method one epoch, never used for selection",
+    "virtual_epochs": 20,
+    "steps_per_epoch": "ceil(number of original audited PAM chest training windows for that fold /128); identical for all methods and target positions",
+    "fixed_minibatch": 128,
+    "sampling": "with replacement, fixed total draws and updates, no extra epochs"
+  },
+  "checkpoint_selection": {
+    "pooled": "all source-validation windows Macro-F1",
+    "worst_source_location": "minimum of each available source-position validation Macro-F1",
+    "ties": "earliest epoch",
+    "reuse": "both checkpoint paths saved from one training; not extra training; outer only after both chosen"
+  },
+  "comparisons": {
+    "per_target_position": [
+      "balanced_erm/pooled - erm/pooled",
+      "balanced_sdmix/pooled - sdmix/pooled",
+      "erm/worst_source_location - erm/pooled",
+      "sdmix/worst_source_location - sdmix/pooled",
+      "balanced_erm/worst_source_location - erm/pooled",
+      "balanced_sdmix/worst_source_location - sdmix/pooled"
+    ]
+  },
+  "statistics": "first average seeds within subject and position, then average positions within same subject for main estimator, bootstrap8 people10000times seed20261208; fixed trained models/seeds, overlapping fold training not modeled; all exploratory comparisons, no corrected-confirmatory significance",
+  "gates": {
+    "mean_gain_min": 0.02,
+    "each_position_gain_min": -0.02,
+    "each_target_position_six_class_subjectmean_recall_min": 0.2,
+    "positive_seed_count_min": 2,
+    "descriptive_subject_CI95_low_gt": 0
+  },
+  "stop": "all144 then no tuning; never open USC-HAD; no G4"
+}
