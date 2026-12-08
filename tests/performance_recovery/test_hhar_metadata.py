@@ -5,6 +5,7 @@ import unittest
 import os
 import tempfile
 import zipfile
+from collections import Counter, defaultdict
 from unittest.mock import patch
 from pathlib import Path
 
@@ -181,6 +182,36 @@ class MetadataTests(unittest.TestCase):
                 self.assertFalse(list(Path('.').rglob('*.csv')))
             finally:
                 os.chdir(previous)
+
+    def test_archived_compact_metadata_independently_matches_all_coverage_cells(self):
+        root = Path('artifacts/performance_recovery/hhar_qualification_v1')
+        for name in ['Phones_accelerometer', 'Phones_gyroscope']:
+            data = json.loads((root / (name + '_metadata.json')).read_text(encoding='utf8'))
+            report = json.loads((root / (name + '_coverage.json')).read_text(encoding='utf8'))
+            counts, blocks = Counter(), Counter()
+            spans = defaultdict(int)
+            for row in data['counts']:
+                counts[row['user'], row['model'], row['label']] += row['rows']
+            for row in data['segments_aggregated']:
+                key = row['user'], row['model'], row['label']
+                spans[key] = max(spans[key], row['max_creation_span_raw'])
+                blocks[key] += row['segments']
+            self.assertEqual(sum(counts.values()), report['rows'])
+            self.assertEqual(sum(blocks.values()), report['total_segments'])
+            self.assertEqual(len(report['cells']), 216)
+            for cell in report['cells']:
+                key = cell['user'], cell['model'], cell['label']
+                self.assertEqual(cell['rows'], counts[key])
+                self.assertEqual(cell['blocks'], blocks[key])
+                self.assertEqual(cell['longest_creation_span_raw'], spans[key])
+                rule = CFG['coverage_qualification']
+                self.assertEqual(cell['pass_fixed_raw_thresholds'],
+                                 counts[key] >= rule['minimum_rows_per_user_model_class']
+                                 and spans[key] >= rule['minimum_longest_contiguous_creation_span_raw_units'])
+            self.assertEqual(report['passed_cells'], sum(c['pass_fixed_raw_thresholds'] for c in report['cells']))
+        primary = json.loads((root / 'Phones_accelerometer_coverage.json').read_text(encoding='utf8'))
+        self.assertEqual(primary['passed_cells'], 143)
+        self.assertFalse(primary['coverage_gate_under_frozen_raw_time_convention'])
 
 
 if __name__ == '__main__':
