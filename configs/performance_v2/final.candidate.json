@@ -1,0 +1,582 @@
+{
+  "version": "performance-v2-final-candidate-v1",
+  "status": "FROZEN_FOR_REVIEW",
+  "gate": "P2_REVIEW_PENDING",
+  "scope": "post-G3 exploratory five-class source development; not an unbiased V1 comparison",
+  "holdout_status": "HOLDOUT_NOT_OPENED",
+  "holdout_dataset": "usc_had",
+  "target_license": "UNKNOWN",
+  "development_qualified": false,
+  "development_status": "DEVELOPMENT_FAILED",
+  "p2_recommendation": "P2_NOT_APPROVABLE_DEVELOPMENT_FAILED",
+  "selected_candidate": null,
+  "evaluation_candidates": [
+    "b0_erm",
+    "b0_mixup",
+    "b0_sdmix",
+    "b0_sdmix_ab"
+  ],
+  "development_config": {
+    "version": "performance-v2-development-v1",
+    "scope": "post-G3 exploratory five-class source development; not an unbiased V1 comparison",
+    "holdout_status": "HOLDOUT_NOT_OPENED",
+    "datasets": [
+      "uci_har",
+      "pamap2"
+    ],
+    "labels": [
+      "walking",
+      "upstairs",
+      "downstairs",
+      "sitting",
+      "standing"
+    ],
+    "raw_mapping": {
+      "uci_har": {
+        "1": 0,
+        "2": 1,
+        "3": 2,
+        "4": 3,
+        "5": 4
+      },
+      "pamap2": {
+        "4": 0,
+        "12": 1,
+        "13": 2,
+        "2": 3,
+        "3": 4
+      },
+      "usc_had_document_only": {
+        "1": 0,
+        "4": 1,
+        "5": 2,
+        "8": 3,
+        "9": 4
+      }
+    },
+    "g1_data_config": "configs/data/stage_a.v1.json",
+    "g1_data_config_sha256": "650555d8a384119706b3de640bb4d1e764369fc4d6b825afd4b8467f71168e08",
+    "g1_label_contract_sha256": "bdc3169ce38e84a3ddb17165775c2cc699e88ba5ad1dda9964200ce6dd5d1e49",
+    "seeds": [
+      7,
+      17,
+      27
+    ],
+    "epochs": 20,
+    "batch_size": 128,
+    "learning_rate": 0.001,
+    "weight_decay": 0.0005,
+    "bottleneck": 64,
+    "alpha": 0.2,
+    "gamma": 1.0,
+    "top_k": 2,
+    "robust_quantile": 0.9,
+    "robust_shrink": 10.0,
+    "radius_momentum": 0.8,
+    "same_class_probability": 0.5,
+    "threads": 2,
+    "inference_repeats": 10,
+    "candidates": [
+      {
+        "id": "b0_erm",
+        "method": "erm",
+        "representation": "raw",
+        "normalization": "axis_zscore",
+        "rotate_train": false
+      },
+      {
+        "id": "b0_mixup",
+        "method": "mixup",
+        "representation": "raw",
+        "normalization": "axis_zscore",
+        "rotate_train": false
+      },
+      {
+        "id": "b0_sdmix",
+        "method": "sdmix",
+        "representation": "raw",
+        "normalization": "axis_zscore",
+        "rotate_train": false
+      },
+      {
+        "id": "b0_sdmix_ab",
+        "method": "sdmix_ab",
+        "representation": "raw",
+        "normalization": "axis_zscore",
+        "rotate_train": false
+      },
+      {
+        "id": "r1_sdmix",
+        "method": "sdmix",
+        "representation": "gravity_motion",
+        "normalization": "axis_zscore",
+        "rotate_train": false
+      },
+      {
+        "id": "r2_sdmix",
+        "method": "sdmix",
+        "representation": "invariant",
+        "normalization": "axis_zscore",
+        "rotate_train": false
+      },
+      {
+        "id": "r3_sdmix",
+        "method": "sdmix",
+        "representation": "raw",
+        "normalization": "isotropic_rms",
+        "rotate_train": true
+      },
+      {
+        "id": "r0_isotropic_sdmix",
+        "method": "sdmix",
+        "representation": "raw",
+        "normalization": "isotropic_rms",
+        "rotate_train": false
+      },
+      {
+        "id": "r2_erm",
+        "method": "erm",
+        "representation": "invariant",
+        "normalization": "axis_zscore",
+        "rotate_train": false
+      }
+    ],
+    "modes": [
+      "uci_only",
+      "pam_only",
+      "pooled"
+    ],
+    "selection": {
+      "checkpoint": "mean clean Macro-F1 across training-source datasets' held-out subjects; earliest epoch on tie",
+      "candidate_metric": "mean opposite-source validation Macro-F1 over two single-source modes and three seeds",
+      "eligible": [
+        "r1_sdmix",
+        "r2_sdmix",
+        "r3_sdmix"
+      ],
+      "minimum_mean_gain_over_b0_sdmix": 0.02,
+      "minimum_direction_mean_gain": 0.0,
+      "minimum_positive_seeds_per_direction": 2,
+      "minimum_mean_class_recall_each_direction": 0.05,
+      "maximum_pooled_clean_f1_drop_per_dataset": 0.05,
+      "tie_break": "listed candidate order",
+      "failure_action": "DEVELOPMENT_FAILED; no holdout release, no further tuning in this version"
+    },
+    "stress_rotations": [
+      "identity",
+      "z90",
+      "x90",
+      "cycle_xyz",
+      "flip_xy"
+    ],
+    "search": "none; one fixed matrix; smoke uses one epoch and is never used for selection"
+  },
+  "development_config_sha256": "fd58ee591ae7c0245b82e3d1009a4474446887eacd1eccc622c6bbc712b86b33",
+  "scientific_commit": "e3b68fbbf42fa52838dec23f2cc0c7523011b3da",
+  "selection_audit": {
+    "selected": null,
+    "development_status": "DEVELOPMENT_FAILED",
+    "candidate_audit": [
+      {
+        "candidate": "r1_sdmix",
+        "directions": {
+          "uci_only": {
+            "validation_dataset": "pamap2",
+            "seed_gains": [
+              -0.1434955512655019,
+              -0.09997639160185702,
+              -0.005347894681666326
+            ],
+            "mean_gain": -0.08293994584967508,
+            "positive_seeds": 0,
+            "mean_class_recall": {
+              "walking": 0.0,
+              "upstairs": 0.153954802259887,
+              "downstairs": 0.05325443786982249,
+              "sitting": 0.9963369963369964,
+              "standing": 0.0
+            }
+          },
+          "pam_only": {
+            "validation_dataset": "uci_har",
+            "seed_gains": [
+              -0.006565294091933974,
+              0.0023068323996525003,
+              0.0178583503674929
+            ],
+            "mean_gain": 0.004533296225070475,
+            "positive_seeds": 2,
+            "mean_class_recall": {
+              "walking": 0.0,
+              "upstairs": 0.0,
+              "downstairs": 0.07142857142857142,
+              "sitting": 0.8214528173794976,
+              "standing": 0.0
+            }
+          }
+        },
+        "pooled_gains": {
+          "uci_har": -0.006720492461337398,
+          "pamap2": -0.014753511469781285
+        },
+        "mean_gain": -0.0392033248123023,
+        "checks": {
+          "mean_gain": false,
+          "each_direction_nonnegative": false,
+          "seed_stability": false,
+          "no_class_collapse": false,
+          "pooled_clean_retained": true
+        },
+        "eligible": false
+      },
+      {
+        "candidate": "r2_sdmix",
+        "directions": {
+          "uci_only": {
+            "validation_dataset": "pamap2",
+            "seed_gains": [
+              0.27020817241920597,
+              0.3773422383953701,
+              0.13408866372289333
+            ],
+            "mean_gain": 0.26054635817915645,
+            "positive_seeds": 3,
+            "mean_class_recall": {
+              "walking": 0.44105691056910573,
+              "upstairs": 0.6073446327683616,
+              "downstairs": 0.7790927021696253,
+              "sitting": 0.9743589743589743,
+              "standing": 0.0009182736455463728
+            }
+          },
+          "pam_only": {
+            "validation_dataset": "uci_har",
+            "seed_gains": [
+              0.4045466999431575,
+              0.5362486899707775,
+              0.4226533424591921
+            ],
+            "mean_gain": 0.45448291079104236,
+            "positive_seeds": 3,
+            "mean_class_recall": {
+              "walking": 0.6115591397849462,
+              "upstairs": 0.8060863411181881,
+              "downstairs": 0.3611111111111111,
+              "sitting": 0.2640868974881195,
+              "standing": 0.806390977443609
+            }
+          }
+        },
+        "pooled_gains": {
+          "uci_har": -0.020455402639443454,
+          "pamap2": -0.0663889679720329
+        },
+        "mean_gain": 0.3575146344850994,
+        "checks": {
+          "mean_gain": true,
+          "each_direction_nonnegative": true,
+          "seed_stability": true,
+          "no_class_collapse": false,
+          "pooled_clean_retained": false
+        },
+        "eligible": false
+      },
+      {
+        "candidate": "r3_sdmix",
+        "directions": {
+          "uci_only": {
+            "validation_dataset": "pamap2",
+            "seed_gains": [
+              0.18165647140645397,
+              0.2825106712450787,
+              0.26943918468172434
+            ],
+            "mean_gain": 0.24453544244441902,
+            "positive_seeds": 3,
+            "mean_class_recall": {
+              "walking": 0.695121951219512,
+              "upstairs": 0.2810734463276836,
+              "downstairs": 0.7258382642998028,
+              "sitting": 0.6581196581196581,
+              "standing": 0.3278236914600551
+            }
+          },
+          "pam_only": {
+            "validation_dataset": "uci_har",
+            "seed_gains": [
+              0.4275730634106879,
+              0.37415284292818374,
+              0.3670810595292966
+            ],
+            "mean_gain": 0.38960232195605604,
+            "positive_seeds": 3,
+            "mean_class_recall": {
+              "walking": 0.6720430107526881,
+              "upstairs": 0.6602972399150743,
+              "downstairs": 0.319047619047619,
+              "sitting": 0.019008825526137134,
+              "standing": 0.9454887218045113
+            }
+          }
+        },
+        "pooled_gains": {
+          "uci_har": -0.28072842290195393,
+          "pamap2": -0.10648554097463148
+        },
+        "mean_gain": 0.31706888220023755,
+        "checks": {
+          "mean_gain": true,
+          "each_direction_nonnegative": true,
+          "seed_stability": true,
+          "no_class_collapse": false,
+          "pooled_clean_retained": false
+        },
+        "eligible": false
+      }
+    ],
+    "holdout_status": "HOLDOUT_NOT_OPENED"
+  },
+  "source_data_manifest": {
+    "path": "artifacts/performance_v2/dev/p0/p0_sources.json",
+    "sha256": "7e26cbd8a630c6a071aa78b100c3a7470ad84aab003099c10928c17d827abe8f"
+  },
+  "source_development_summary": {
+    "path": "artifacts/performance_v2/dev/summary_v1/summary.json",
+    "sha256": "7d09a9040b9e93d0d79b62c8001e23e176c5209402a0d7dca9c43815248746ae"
+  },
+  "source_model_root": ".tools/performance-v2/runs/formal-v1/pooled",
+  "models": [
+    {
+      "candidate": "b0_erm",
+      "seed": 7,
+      "path": "b0_erm/7/best.pt",
+      "sha256": "72c4bffcde0094b8d6a5307e663eaf28b47bd6be4502e944812c87b1dc6005b0",
+      "bytes": 114021,
+      "source_epoch": 20
+    },
+    {
+      "candidate": "b0_erm",
+      "seed": 17,
+      "path": "b0_erm/17/best.pt",
+      "sha256": "6cdfce9416a53657958c226150c228ed6d893cac6b1b2a8c6007f6282766c145",
+      "bytes": 114021,
+      "source_epoch": 15
+    },
+    {
+      "candidate": "b0_erm",
+      "seed": 27,
+      "path": "b0_erm/27/best.pt",
+      "sha256": "c88766132a9bb11b31e6613d627ba794ca0d8d31cf55f6dd065de33735166184",
+      "bytes": 114021,
+      "source_epoch": 13
+    },
+    {
+      "candidate": "b0_mixup",
+      "seed": 7,
+      "path": "b0_mixup/7/best.pt",
+      "sha256": "8153ceb63ca4b65492a64a5d39cdf67a7e11818f9b6b70c2d775852d6290fc4e",
+      "bytes": 114021,
+      "source_epoch": 5
+    },
+    {
+      "candidate": "b0_mixup",
+      "seed": 17,
+      "path": "b0_mixup/17/best.pt",
+      "sha256": "35837e00ad5fbf9aaab145e33b7f2638be6bd729a0a5f8b4385b28a24c14a261",
+      "bytes": 114021,
+      "source_epoch": 13
+    },
+    {
+      "candidate": "b0_mixup",
+      "seed": 27,
+      "path": "b0_mixup/27/best.pt",
+      "sha256": "07889fd595b63bc5be6ae39d15cf110fde000f032761d22bded96168f4f8aa8b",
+      "bytes": 114021,
+      "source_epoch": 16
+    },
+    {
+      "candidate": "b0_sdmix",
+      "seed": 7,
+      "path": "b0_sdmix/7/best.pt",
+      "sha256": "1b40a5652affddf7abde6e0e0ef5ed8bfd1988ec1eed1dbdec681553921dc110",
+      "bytes": 114021,
+      "source_epoch": 20
+    },
+    {
+      "candidate": "b0_sdmix",
+      "seed": 17,
+      "path": "b0_sdmix/17/best.pt",
+      "sha256": "c57d8836604ba854ce530c2ef849c7fbd6e386e20189bf3be74a7d5c8107feee",
+      "bytes": 114021,
+      "source_epoch": 11
+    },
+    {
+      "candidate": "b0_sdmix",
+      "seed": 27,
+      "path": "b0_sdmix/27/best.pt",
+      "sha256": "c7a8084401feae2e7a59179ff7b021c753257ec3c0c32ec9017b360beae9c888",
+      "bytes": 114021,
+      "source_epoch": 15
+    },
+    {
+      "candidate": "b0_sdmix_ab",
+      "seed": 7,
+      "path": "b0_sdmix_ab/7/best.pt",
+      "sha256": "e8d8def5007a586f076cdabae70d281c5cec5b5676c968282c5008c778d34c1a",
+      "bytes": 114021,
+      "source_epoch": 18
+    },
+    {
+      "candidate": "b0_sdmix_ab",
+      "seed": 17,
+      "path": "b0_sdmix_ab/17/best.pt",
+      "sha256": "34699e2291eb60b09f0bc6a54cdc62c0a8ec962fd846b7fafd67f7dda8eda5e9",
+      "bytes": 114021,
+      "source_epoch": 14
+    },
+    {
+      "candidate": "b0_sdmix_ab",
+      "seed": 27,
+      "path": "b0_sdmix_ab/27/best.pt",
+      "sha256": "6629c38539c72be078c244b41d8f23a8a52e114e597f6540f30c5e7c56538799",
+      "bytes": 114021,
+      "source_epoch": 10
+    }
+  ],
+  "code": [
+    {
+      "path": "src/algorithms/coral.py",
+      "sha256": "0768bf90feea42c787bbe5b2a62c6f1199494730b919b26cf60bf08ddc4fc47c"
+    },
+    {
+      "path": "src/algorithms/sdmix.py",
+      "sha256": "d3c52d91fd12150102fb301e6e4b00ebb5ee93522da56ed99bdfcf850efd94d7"
+    },
+    {
+      "path": "src/baselines/rf.py",
+      "sha256": "a03f6741d62c791cda8efe11ba1caf93d07e8a3ef34cc42dbe1d93bdab3c7b27"
+    },
+    {
+      "path": "src/baselines/rf_audit.py",
+      "sha256": "f8198a712507479f304c9cee09d585cc291386dd2379a8ad4ed3b099d2fe4ec7"
+    },
+    {
+      "path": "src/baselines/rf_features.py",
+      "sha256": "b24a7856355bfc849a0a3127a1115f0b100a8b8ecea570fee70d60ac60d3ed3a"
+    },
+    {
+      "path": "src/data/acquire.py",
+      "sha256": "37bcebdf6b7fdbcebb002219889583e807880da4689cd822c6ce482336c14b0f"
+    },
+    {
+      "path": "src/data/audit.py",
+      "sha256": "bccec2232b2d1de8b42b2c69799ff90400847284dfcb1b360a6a8e902056b069"
+    },
+    {
+      "path": "src/data/preprocess.py",
+      "sha256": "7d0aa6cdde4d7376eff9fc0e13ce6ffc811e791ca0ba3a8f23c6ef410f258ba1"
+    },
+    {
+      "path": "src/data/protocol.py",
+      "sha256": "0094a4796e1cb3cbbd7b83a6f264a2754020eb753c22276a652a538923ca274e"
+    },
+    {
+      "path": "src/data/rebuild_dsads.py",
+      "sha256": "1520ef23d57493394b730b830f4075c4487477fc5282720019f240b78c4e0a44"
+    },
+    {
+      "path": "src/data/smoke.py",
+      "sha256": "59e01be51539088036e5f19c9e5df6f6c165c17d47395290058c5f8c6c8a7a03"
+    },
+    {
+      "path": "src/data/source.py",
+      "sha256": "7c065dc67930a24fceb5e4994b3b2c8239aec7d9ab7410439ea3e3b956002668"
+    },
+    {
+      "path": "src/models/cnn.py",
+      "sha256": "10e98fc14d38d858f691322da30f66abb6f6650509496a385f3f91283a2fe9df"
+    },
+    {
+      "path": "src/performance_v2/data.py",
+      "sha256": "49501f3dd182ecc30e7aedf578b252de4600d25b8649919465161b3552d4bcbf"
+    },
+    {
+      "path": "src/performance_v2/holdout.py",
+      "sha256": "af490f8760868256676ae239f8c1b3ed56b347cb775e18a547886695e929b10b"
+    },
+    {
+      "path": "src/performance_v2/physics.py",
+      "sha256": "8a96d3c228599df07caca76a4f318b609671a29a200cda9f41d93e5368a9c075"
+    },
+    {
+      "path": "src/performance_v2/summarize.py",
+      "sha256": "ae8c844f080e6ff736357e0a2536d70795ac42c941dc599bfa17cbdf87c6bdfa"
+    },
+    {
+      "path": "src/performance_v2/train.py",
+      "sha256": "3915b7cd1717c90dc237968b7a1f3407a1cae629e70c8c2e18231a72d5425798"
+    },
+    {
+      "path": "src/training/author_check.py",
+      "sha256": "eb8a108f2a592cbfcdc6b47ba968cbb321c28b00d5d1ad993692320ff611e5ab"
+    },
+    {
+      "path": "src/training/predict.py",
+      "sha256": "5fc85768fba9b1562635a2a4ecfb7d04c7375feb78d2e72cae99075d0110de76"
+    },
+    {
+      "path": "src/training/run.py",
+      "sha256": "f8cf00dfb85cff11710c114cd6437c5dfecf48cf34c2c759124183bc803c563f"
+    }
+  ],
+  "target_contract": {
+    "labels": [
+      "walking",
+      "upstairs",
+      "downstairs",
+      "sitting",
+      "standing"
+    ],
+    "raw_mapping": {
+      "1": 0,
+      "4": 1,
+      "5": 2,
+      "8": 3,
+      "9": 4
+    },
+    "excluded_raw_labels": [
+      2,
+      3,
+      6,
+      7,
+      10,
+      11,
+      12
+    ],
+    "expected_subjects_document_only": 14,
+    "expected_trials_document_only": 350,
+    "sampling_rate_hz": 25,
+    "window_samples": 64,
+    "stride_samples": 32,
+    "units": "m/s^2",
+    "normalization": "source checkpoint only; fixed single-window transform",
+    "custodian_status": "NOT RUN; requires prior owner and license approval",
+    "raw_schema_verification": "NOT RUN; document-based assumptions must be independently verified; mismatch aborts"
+  },
+  "statistics": {
+    "primary": "fixed five-class pooled-window Macro-F1; mean/sample SD over seeds",
+    "secondary": [
+      "balanced_accuracy_supported_classes",
+      "accuracy",
+      "class/subject/confusion/prediction metrics"
+    ],
+    "paired_subject_estimand": "mean subject Macro-F1 difference after averaging seeds within each subject",
+    "bootstrap_replicates": 10000,
+    "bootstrap_seed": 20261208,
+    "percentile_ci": 0.95,
+    "subject_ci_is_not_pooled_window_ci": true,
+    "new_seed_uncertainty_included": false
+  },
+  "approval": "NOT GRANTED; create a new approved copy and separate approval/custody record; never mutate this snapshot",
+  "stop_rule": "Stop at P2; no independent signal acquisition or evaluation. No tuning after independent results."
+}
