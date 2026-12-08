@@ -28,3 +28,4 @@
 - P2候选合同SHA256 `67578df45418b188f99d6d40ffc55a71c20bedaff181a4075989e8bcf4630165`，状态FROZEN_FOR_REVIEW/P2_REVIEW_PENDING、development_qualified=false、许可UNKNOWN。本次停止，待负责人审核失败记录与后续研究授权；不允许据此启动P3。
 - 固定科学提交PR CI [47982603806](https://github.com/DakerDack/sdmix-domain-generalization-course/actions/runs/47982603806) success，完整合成回归日志及artifact SHA已公开封存。最终交付提交的CI将在推送后独立核验。
 - 最终本地验收19项V2测试全部PASS，新增代码覆盖率84%。新增真实封存检查重算81项完整矩阵、模型权重引用、代码/配置/数据SHA、公开LF文件与本机原始CRLF文件指纹，并针对实际`final.candidate.json`验证任何目标/checkpoint读取前拒绝。
+- 完整P2交付提交`1fe6f2d0566970e09d50503c237c717e18941775`已推送，PR [V2 CI 47986078094](https://github.com/DakerDack/sdmix-domain-generalization-course/actions/runs/47986078094)与[G0 47986078288](https://github.com/DakerDack/sdmix-domain-generalization-course/actions/runs/47986078288)均success；后续文档收尾不改变科学代码、配置、实验、选型判定或合同SHA。
