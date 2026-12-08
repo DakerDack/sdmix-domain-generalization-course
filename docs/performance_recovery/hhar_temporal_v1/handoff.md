@@ -15,6 +15,8 @@ python scripts/validate_scaffold.py
 
 最新本机验证：G0框架PASS，G0 4项、研究40项（含本版7项）PASS，新模块覆盖率91%。旧Diagnostic V1 239条、P-C0 12条、P-H0 31条SHA全部不变，工作流也未修改。实际输出见 [verification.txt](../../../artifacts/performance_recovery/hhar_temporal_v1/verification.txt)；新文件校验见 [evidence.sha256](../../../artifacts/performance_recovery/hhar_temporal_v1/evidence.sha256)。这些测试不证明未知物理会话或模型性能。
 
+归档失败也已保留：提交1737972的Linux CI发现原Windows CRLF输出与Git LF文件的SHA不一致，见[完整失败日志](../../../artifacts/performance_recovery/hhar_temporal_v1/ci_failure_48096968516.txt)及[原因记录](../../../artifacts/performance_recovery/hhar_temporal_v1/failures_and_limits.json)。修复仅将公开JSON规范为UTF-8 LF并重算公开文件指纹；原始运行字节与SHA另存于candidate_decision，不改任何JSON科学值，也不重新扫描数据。独立重放若输出CRLF，公开归档时仅替换`\r\n`为`\n`；先核原运行SHA，再核规范化后的公开SHA，两个口径不得混用。最终CI状态以PR最新提交为准。
+
 独立复核者如已有两份合法metadata，可在干净checkout、全新输出目录上执行：
 
 ```text
