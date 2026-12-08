@@ -1,0 +1,4274 @@
+{
+  "status": "PASS",
+  "scope": "post-G3 exploratory five-class source development; no independent target inference",
+  "started_utc": "2026-12-08T06:58:31.400742+00:00",
+  "holdout_status": "HOLDOUT_NOT_OPENED",
+  "independent_holdout_accessed": false,
+  "mode": "pam_only",
+  "training_datasets": [
+    "pamap2"
+  ],
+  "candidate": {
+    "id": "b0_sdmix",
+    "method": "sdmix",
+    "model": "single",
+    "representation": "raw",
+    "augment": false
+  },
+  "seed": 27,
+  "smoke": false,
+  "config": {
+    "version": "performance-v3-development-v1",
+    "status": "FROZEN_SOURCE_DEVELOPMENT_PROTOCOL",
+    "gate": "P2_REVIEW_PENDING",
+    "holdout_status": "HOLDOUT_NOT_OPENED",
+    "scope": "post-G3 exploratory five-class source development; no independent target inference",
+    "frozen_parent": "09b9ecd0aee556c4f4b47756ac20bdbadaf59d7c",
+    "datasets": [
+      "uci_har",
+      "pamap2"
+    ],
+    "labels": [
+      "walking",
+      "upstairs",
+      "downstairs",
+      "sitting",
+      "standing"
+    ],
+    "raw_mapping": {
+      "uci_har": {
+        "1": 0,
+        "2": 1,
+        "3": 2,
+        "4": 3,
+        "5": 4
+      },
+      "pamap2": {
+        "4": 0,
+        "12": 1,
+        "13": 2,
+        "2": 3,
+        "3": 4
+      },
+      "usc_had_document_only": {
+        "1": 0,
+        "4": 1,
+        "5": 2,
+        "8": 3,
+        "9": 4
+      }
+    },
+    "data_config": "configs/performance_v2/development.v1.json",
+    "seeds": [
+      7,
+      17,
+      27
+    ],
+    "epochs": 20,
+    "batch_size": 128,
+    "learning_rate": 0.001,
+    "weight_decay": 0.0005,
+    "bottleneck": 64,
+    "alpha": 0.2,
+    "gamma": 1.0,
+    "top_k": 2,
+    "threads": 2,
+    "inference_repeats": 10,
+    "modes": [
+      "uci_only",
+      "pam_only",
+      "pooled"
+    ],
+    "model": {
+      "motion_channels": 3,
+      "motion_conv_widths": [
+        16,
+        32
+      ],
+      "motion_kernel": 9,
+      "motion_bottleneck": 64,
+      "posture_features": 6,
+      "posture_width": 16,
+      "posture_output": 64,
+      "residual_scale": 0.25,
+      "residual_l2_weight": 0.01,
+      "gravity_epsilon_m_s2": 1e-06,
+      "gravity_reliability_threshold_m_s2": 0.1,
+      "static_gate_motion_ratio": 0.15,
+      "posture_std_ratio_clip": 2.0,
+      "local_gravity_yaw_max_degrees": 30.0,
+      "near_zero_gravity_rotation": "identity",
+      "fusion_ablation": [
+        "no_posture",
+        "no_motion"
+      ]
+    },
+    "candidates": [
+      {
+        "id": "b0_erm",
+        "method": "erm",
+        "model": "single",
+        "representation": "raw",
+        "augment": false
+      },
+      {
+        "id": "b0_sdmix",
+        "method": "sdmix",
+        "model": "single",
+        "representation": "raw",
+        "augment": false
+      },
+      {
+        "id": "r2_erm",
+        "method": "erm",
+        "model": "single",
+        "representation": "invariant",
+        "augment": false
+      },
+      {
+        "id": "r2_sdmix",
+        "method": "sdmix",
+        "model": "single",
+        "representation": "invariant",
+        "augment": false
+      },
+      {
+        "id": "hybrid_erm",
+        "method": "erm",
+        "model": "hybrid",
+        "representation": "hybrid",
+        "augment": false
+      },
+      {
+        "id": "hybrid_sdmix",
+        "method": "sdmix",
+        "model": "hybrid",
+        "representation": "hybrid",
+        "augment": false
+      },
+      {
+        "id": "hybrid_yaw_sdmix",
+        "method": "sdmix",
+        "model": "hybrid",
+        "representation": "hybrid",
+        "augment": true
+      },
+      {
+        "id": "capacity_r2_erm",
+        "method": "erm",
+        "model": "hybrid",
+        "representation": "invariant_aux",
+        "augment": false
+      }
+    ],
+    "selection": {
+      "eligible": [
+        "hybrid_erm",
+        "hybrid_sdmix",
+        "hybrid_yaw_sdmix"
+      ],
+      "reference": "r2_erm",
+      "source_retention_reference": "V2_frozen_b0_sdmix",
+      "minimum_bidirectional_mean_gain": 0.02,
+      "minimum_direction_mean_gain": -0.02,
+      "minimum_mean_class_recall_each_direction": 0.2,
+      "minimum_noninferior_seeds_each_direction": 2,
+      "seed_noninferiority_margin": 0.02,
+      "maximum_pooled_f1_drop_from_v2_b0_sdmix": 0.05,
+      "checkpoint": "earliest maximum source validation Macro-F1; pooled equal dataset weights",
+      "tie_break": "largest bidirectional mean gain, then listed order",
+      "failure_action": "DEVELOPMENT_FAILED; no final.candidate.json; no holdout protocol release; stop at P2"
+    },
+    "stress_rotations": [
+      "identity",
+      "z90",
+      "x90",
+      "cycle_xyz",
+      "flip_xy"
+    ],
+    "baseline_policy": "rerun all four baselines on same scientific commit/environment; use frozen V2 B0-SDMix only for mandated pooled retention; also disclose current-run retention",
+    "budget": {
+      "full_runs": 72,
+      "smoke_runs": 8,
+      "smoke_mode": "pooled",
+      "smoke_epochs": 1,
+      "smoke_seed": 7
+    },
+    "search": "NONE; one fixed matrix; no class exclusion, threshold relaxation, new seed or additional candidate after observing results"
+  },
+  "config_file": {
+    "path": "configs/performance_v3/development.v1.json",
+    "bytes": 3689,
+    "sha256": "14105d873a7fc5101b78802176e124c09ad7d2898032c8fe1a4fb0f9c289094c"
+  },
+  "effective_config_sha256": "dadc45eb5123e62851d2de7181160c09a72ed8061ea74b08e3f79bf05e9dbf50",
+  "provenance": {
+    "commit": "7a48c19b6a720608576615efcf62c0563f7b557b",
+    "working_tree_dirty": false,
+    "code_and_configs": [
+      {
+        "path": "configs/performance_v2/development.v1.json",
+        "bytes": 3144,
+        "sha256": "fd58ee591ae7c0245b82e3d1009a4474446887eacd1eccc622c6bbc712b86b33"
+      },
+      {
+        "path": "configs/performance_v2/final.candidate.json",
+        "bytes": 17568,
+        "sha256": "67578df45418b188f99d6d40ffc55a71c20bedaff181a4075989e8bcf4630165"
+      },
+      {
+        "path": "src/algorithms/coral.py",
+        "bytes": 2161,
+        "sha256": "0768bf90feea42c787bbe5b2a62c6f1199494730b919b26cf60bf08ddc4fc47c"
+      },
+      {
+        "path": "src/algorithms/sdmix.py",
+        "bytes": 6485,
+        "sha256": "d3c52d91fd12150102fb301e6e4b00ebb5ee93522da56ed99bdfcf850efd94d7"
+      },
+      {
+        "path": "src/baselines/rf.py",
+        "bytes": 11940,
+        "sha256": "a03f6741d62c791cda8efe11ba1caf93d07e8a3ef34cc42dbe1d93bdab3c7b27"
+      },
+      {
+        "path": "src/baselines/rf_audit.py",
+        "bytes": 8456,
+        "sha256": "f8198a712507479f304c9cee09d585cc291386dd2379a8ad4ed3b099d2fe4ec7"
+      },
+      {
+        "path": "src/baselines/rf_features.py",
+        "bytes": 2289,
+        "sha256": "b24a7856355bfc849a0a3127a1115f0b100a8b8ecea570fee70d60ac60d3ed3a"
+      },
+      {
+        "path": "src/data/acquire.py",
+        "bytes": 4703,
+        "sha256": "37bcebdf6b7fdbcebb002219889583e807880da4689cd822c6ce482336c14b0f"
+      },
+      {
+        "path": "src/data/audit.py",
+        "bytes": 13498,
+        "sha256": "bccec2232b2d1de8b42b2c69799ff90400847284dfcb1b360a6a8e902056b069"
+      },
+      {
+        "path": "src/data/preprocess.py",
+        "bytes": 8972,
+        "sha256": "7d0aa6cdde4d7376eff9fc0e13ce6ffc811e791ca0ba3a8f23c6ef410f258ba1"
+      },
+      {
+        "path": "src/data/protocol.py",
+        "bytes": 2372,
+        "sha256": "0094a4796e1cb3cbbd7b83a6f264a2754020eb753c22276a652a538923ca274e"
+      },
+      {
+        "path": "src/data/rebuild_dsads.py",
+        "bytes": 2494,
+        "sha256": "1520ef23d57493394b730b830f4075c4487477fc5282720019f240b78c4e0a44"
+      },
+      {
+        "path": "src/data/smoke.py",
+        "bytes": 5503,
+        "sha256": "59e01be51539088036e5f19c9e5df6f6c165c17d47395290058c5f8c6c8a7a03"
+      },
+      {
+        "path": "src/data/source.py",
+        "bytes": 7581,
+        "sha256": "7c065dc67930a24fceb5e4994b3b2c8239aec7d9ab7410439ea3e3b956002668"
+      },
+      {
+        "path": "src/models/cnn.py",
+        "bytes": 888,
+        "sha256": "10e98fc14d38d858f691322da30f66abb6f6650509496a385f3f91283a2fe9df"
+      },
+      {
+        "path": "src/performance_v2/data.py",
+        "bytes": 6477,
+        "sha256": "49501f3dd182ecc30e7aedf578b252de4600d25b8649919465161b3552d4bcbf"
+      },
+      {
+        "path": "src/performance_v2/holdout.py",
+        "bytes": 8601,
+        "sha256": "af490f8760868256676ae239f8c1b3ed56b347cb775e18a547886695e929b10b"
+      },
+      {
+        "path": "src/performance_v2/physics.py",
+        "bytes": 1759,
+        "sha256": "8a96d3c228599df07caca76a4f318b609671a29a200cda9f41d93e5368a9c075"
+      },
+      {
+        "path": "src/performance_v2/summarize.py",
+        "bytes": 6352,
+        "sha256": "ae8c844f080e6ff736357e0a2536d70795ac42c941dc599bfa17cbdf87c6bdfa"
+      },
+      {
+        "path": "src/performance_v2/train.py",
+        "bytes": 11411,
+        "sha256": "3915b7cd1717c90dc237968b7a1f3407a1cae629e70c8c2e18231a72d5425798"
+      },
+      {
+        "path": "src/performance_v3/model.py",
+        "bytes": 1420,
+        "sha256": "c46b1c1577928e1fa4067b920bbe072f58684cd1064f89ddd7accd265b882111"
+      },
+      {
+        "path": "src/performance_v3/physics.py",
+        "bytes": 2624,
+        "sha256": "89a70fcfba920ed4660ca9e9e7abd317dfae61e2dc62fd131a96e6e2e86924c8"
+      },
+      {
+        "path": "src/performance_v3/protocol.py",
+        "bytes": 1431,
+        "sha256": "b82436eed0084892cd581bc52e8ad8a0e1cf52d54f1eb6f9ee2abb8da0428529"
+      },
+      {
+        "path": "src/performance_v3/summarize.py",
+        "bytes": 6422,
+        "sha256": "00f4eb368830ec497f1cccc47bb0cbb6f379a9e235a96299d9fd8b868d0588df"
+      },
+      {
+        "path": "src/performance_v3/train.py",
+        "bytes": 10880,
+        "sha256": "3e5e1149478795386e2df542fe5ac7392a536ffde9c38f09d1806e7fb1269ebb"
+      },
+      {
+        "path": "src/training/author_check.py",
+        "bytes": 9536,
+        "sha256": "eb8a108f2a592cbfcdc6b47ba968cbb321c28b00d5d1ad993692320ff611e5ab"
+      },
+      {
+        "path": "src/training/predict.py",
+        "bytes": 3953,
+        "sha256": "5fc85768fba9b1562635a2a4ecfb7d04c7375feb78d2e72cae99075d0110de76"
+      },
+      {
+        "path": "src/training/run.py",
+        "bytes": 12878,
+        "sha256": "f8cf00dfb85cff11710c114cd6437c5dfecf48cf34c2c759124183bc803c563f"
+      },
+      {
+        "path": "configs/performance_v3/development.v1.json",
+        "bytes": 3689,
+        "sha256": "14105d873a7fc5101b78802176e124c09ad7d2898032c8fe1a4fb0f9c289094c"
+      }
+    ],
+    "python": "3.13.3",
+    "platform": "Windows-11-10.0.22631-SP0",
+    "environment": {
+      "torch": "2.8.0+cpu",
+      "numpy": "2.3.4",
+      "scipy": "1.16.3",
+      "pandas": "2.3.3",
+      "scikit-learn": "1.7.2"
+    },
+    "torch_backend": "PyTorch built with:\n  - C++ Version: 201703\n  - MSVC 193833145\n  - Intel(R) oneAPI Math Kernel Library Version 2025.2-Product Build 20250620 for Intel(R) 64 architecture applications\n  - Intel(R) MKL-DNN v3.7.1 (Git Hash 8d263e693366ef8db40acc569cc7d8edf644556d)\n  - OpenMP 2019\n  - LAPACK is enabled (usually provided by MKL)\n  - CPU capability usage: AVX2\n  - Build settings: BLAS_INFO=mkl, BUILD_TYPE=Release, COMMIT_SHA=a1cb3cc05d46d198467bebbb6e8fba50a325d4e7, CXX_COMPILER=C:/actions-runner/_work/pytorch/pytorch/pytorch/.ci/pytorch/windows/tmp_bin/sccache-cl.exe, CXX_FLAGS=/DWIN32 /D_WINDOWS /EHsc /Zc:__cplusplus /bigobj /FS /utf-8 -DUSE_PTHREADPOOL -DNDEBUG -DUSE_KINETO -DLIBKINETO_NOCUPTI -DLIBKINETO_NOROCTRACER -DLIBKINETO_NOXPUPTI=ON -DUSE_FBGEMM -DUSE_XNNPACK -DSYMBOLICATE_MOBILE_DEBUG_HANDLE /wd4624 /wd4068 /wd4067 /wd4267 /wd4661 /wd4717 /wd4244 /wd4804 /wd4273, LAPACK_INFO=mkl, PERF_WITH_AVX=1, PERF_WITH_AVX2=1, TORCH_VERSION=2.8.0, USE_CUDA=0, USE_CUDNN=OFF, USE_CUSPARSELT=OFF, USE_GFLAGS=OFF, USE_GLOG=OFF, USE_GLOO=ON, USE_MKL=ON, USE_MKLDNN=ON, USE_MPI=OFF, USE_NCCL=OFF, USE_NNPACK=OFF, USE_OPENMP=ON, USE_ROCM=OFF, USE_ROCM_KERNEL_ASSERT=OFF, USE_XCCL=OFF, USE_XPU=OFF, \n",
+    "logical_cpus": 32,
+    "preregistration_commit": "52b250aaa1d932823d664496046419de5fd0f817"
+  },
+  "normalization": {
+    "kind": "axis_zscore",
+    "mean": [
+      0.4496815122860995,
+      9.439415435668042,
+      -1.1644329446947403
+    ],
+    "scale": [
+      1.2837665284655884,
+      2.66930400305131,
+      2.777576734043441
+    ],
+    "fit_subjects": [
+      "pamap2:101",
+      "pamap2:102",
+      "pamap2:103",
+      "pamap2:104",
+      "pamap2:105",
+      "pamap2:108"
+    ],
+    "train_windows": 4371
+  },
+  "best": {
+    "epoch": 5,
+    "selection_macro_f1": 0.7648969441233305
+  },
+  "history": [
+    {
+      "epoch": 1,
+      "mean_loss": -0.5015093667166574,
+      "mean_pose_penalty": 0.0,
+      "source_selection": {
+        "pamap2": {
+          "accuracy": 0.5595325054784515,
+          "macro_f1": 0.5596878168814003,
+          "balanced_accuracy": 0.5470406255631468,
+          "windows": 1369,
+          "confusion": [
+            [
+              319,
+              1,
+              0,
+              5,
+              3
+            ],
+            [
+              99,
+              115,
+              0,
+              8,
+              14
+            ],
+            [
+              75,
+              5,
+              71,
+              4,
+              14
+            ],
+            [
+              1,
+              1,
+              0,
+              150,
+              121
+            ],
+            [
+              0,
+              0,
+              0,
+              252,
+              111
+            ]
+          ],
+          "classes": {
+            "walking": {
+              "precision": 0.645748987854251,
+              "recall": 0.9725609756097561,
+              "f1": 0.7761557177615572,
+              "support": 328
+            },
+            "upstairs": {
+              "precision": 0.9426229508196722,
+              "recall": 0.4872881355932203,
+              "f1": 0.6424581005586593,
+              "support": 236
+            },
+            "downstairs": {
+              "precision": 1.0,
+              "recall": 0.42011834319526625,
+              "f1": 0.5916666666666667,
+              "support": 169
+            },
+            "sitting": {
+              "precision": 0.35799522673031026,
+              "recall": 0.5494505494505495,
+              "f1": 0.43352601156069365,
+              "support": 273
+            },
+            "standing": {
+              "precision": 0.4220532319391635,
+              "recall": 0.30578512396694213,
+              "f1": 0.3546325878594249,
+              "support": 363
+            }
+          }
+        }
+      },
+      "selection_macro_f1": 0.5596878168814003,
+      "elapsed_s": 0.362942199999452
+    },
+    {
+      "epoch": 2,
+      "mean_loss": -0.6614325106143951,
+      "mean_pose_penalty": 0.0,
+      "source_selection": {
+        "pamap2": {
+          "accuracy": 0.6939371804236669,
+          "macro_f1": 0.7222687336816105,
+          "balanced_accuracy": 0.7100938446001712,
+          "windows": 1369,
+          "confusion": [
+            [
+              295,
+              19,
+              6,
+              8,
+              0
+            ],
+            [
+              20,
+              194,
+              1,
+              4,
+              17
+            ],
+            [
+              13,
+              2,
+              134,
+              7,
+              13
+            ],
+            [
+              0,
+              0,
+              0,
+              149,
+              124
+            ],
+            [
+              0,
+              1,
+              0,
+              184,
+              178
+            ]
+          ],
+          "classes": {
+            "walking": {
+              "precision": 0.899390243902439,
+              "recall": 0.899390243902439,
+              "f1": 0.899390243902439,
+              "support": 328
+            },
+            "upstairs": {
+              "precision": 0.8981481481481481,
+              "recall": 0.8220338983050848,
+              "f1": 0.8584070796460177,
+              "support": 236
+            },
+            "downstairs": {
+              "precision": 0.950354609929078,
+              "recall": 0.7928994082840237,
+              "f1": 0.864516129032258,
+              "support": 169
+            },
+            "sitting": {
+              "precision": 0.42329545454545453,
+              "recall": 0.5457875457875457,
+              "f1": 0.4768,
+              "support": 273
+            },
+            "standing": {
+              "precision": 0.536144578313253,
+              "recall": 0.4903581267217631,
+              "f1": 0.5122302158273381,
+              "support": 363
+            }
+          }
+        }
+      },
+      "selection_macro_f1": 0.7222687336816105,
+      "elapsed_s": 0.35775790000116103
+    },
+    {
+      "epoch": 3,
+      "mean_loss": -0.7039943243776049,
+      "mean_pose_penalty": 0.0,
+      "source_selection": {
+        "pamap2": {
+          "accuracy": 0.6318480642804967,
+          "macro_f1": 0.6649956219211509,
+          "balanced_accuracy": 0.6562938486710663,
+          "windows": 1369,
+          "confusion": [
+            [
+              306,
+              10,
+              4,
+              4,
+              4
+            ],
+            [
+              46,
+              168,
+              1,
+              8,
+              13
+            ],
+            [
+              12,
+              5,
+              133,
+              5,
+              14
+            ],
+            [
+              0,
+              0,
+              1,
+              153,
+              119
+            ],
+            [
+              0,
+              1,
+              0,
+              257,
+              105
+            ]
+          ],
+          "classes": {
+            "walking": {
+              "precision": 0.8406593406593407,
+              "recall": 0.9329268292682927,
+              "f1": 0.884393063583815,
+              "support": 328
+            },
+            "upstairs": {
+              "precision": 0.9130434782608695,
+              "recall": 0.711864406779661,
+              "f1": 0.8,
+              "support": 236
+            },
+            "downstairs": {
+              "precision": 0.9568345323741008,
+              "recall": 0.7869822485207101,
+              "f1": 0.8636363636363636,
+              "support": 169
+            },
+            "sitting": {
+              "precision": 0.3583138173302108,
+              "recall": 0.5604395604395604,
+              "f1": 0.43714285714285717,
+              "support": 273
+            },
+            "standing": {
+              "precision": 0.4117647058823529,
+              "recall": 0.2892561983471074,
+              "f1": 0.33980582524271846,
+              "support": 363
+            }
+          }
+        }
+      },
+      "selection_macro_f1": 0.6649956219211509,
+      "elapsed_s": 0.35676910000074713
+    },
+    {
+      "epoch": 4,
+      "mean_loss": -0.7123279672648225,
+      "mean_pose_penalty": 0.0,
+      "source_selection": {
+        "pamap2": {
+          "accuracy": 0.587289992695398,
+          "macro_f1": 0.6178375456011325,
+          "balanced_accuracy": 0.6332521439192982,
+          "windows": 1369,
+          "confusion": [
+            [
+              244,
+              7,
+              70,
+              6,
+              1
+            ],
+            [
+              8,
+              187,
+              20,
+              10,
+              11
+            ],
+            [
+              3,
+              0,
+              148,
+              6,
+              12
+            ],
+            [
+              0,
+              0,
+              5,
+              148,
+              120
+            ],
+            [
+              0,
+              0,
+              5,
+              281,
+              77
+            ]
+          ],
+          "classes": {
+            "walking": {
+              "precision": 0.9568627450980393,
+              "recall": 0.7439024390243902,
+              "f1": 0.8370497427101201,
+              "support": 328
+            },
+            "upstairs": {
+              "precision": 0.9639175257731959,
+              "recall": 0.7923728813559322,
+              "f1": 0.8697674418604651,
+              "support": 236
+            },
+            "downstairs": {
+              "precision": 0.5967741935483871,
+              "recall": 0.8757396449704142,
+              "f1": 0.709832134292566,
+              "support": 169
+            },
+            "sitting": {
+              "precision": 0.328159645232816,
+              "recall": 0.5421245421245421,
+              "f1": 0.4088397790055249,
+              "support": 273
+            },
+            "standing": {
+              "precision": 0.34841628959276016,
+              "recall": 0.21212121212121213,
+              "f1": 0.2636986301369863,
+              "support": 363
+            }
+          }
+        }
+      },
+      "selection_macro_f1": 0.6178375456011325,
+      "elapsed_s": 0.3613129999994271
+    },
+    {
+      "epoch": 5,
+      "mean_loss": -0.6270822648491178,
+      "mean_pose_penalty": 0.0,
+      "source_selection": {
+        "pamap2": {
+          "accuracy": 0.7487216946676406,
+          "macro_f1": 0.7648969441233305,
+          "balanced_accuracy": 0.75183820909031,
+          "windows": 1369,
+          "confusion": [
+            [
+              305,
+              6,
+              9,
+              3,
+              5
+            ],
+            [
+              30,
+              184,
+              1,
+              3,
+              18
+            ],
+            [
+              8,
+              2,
+              139,
+              3,
+              17
+            ],
+            [
+              0,
+              0,
+              1,
+              147,
+              125
+            ],
+            [
+              0,
+              1,
+              0,
+              112,
+              250
+            ]
+          ],
+          "classes": {
+            "walking": {
+              "precision": 0.8892128279883382,
+              "recall": 0.9298780487804879,
+              "f1": 0.9090909090909091,
+              "support": 328
+            },
+            "upstairs": {
+              "precision": 0.9533678756476683,
+              "recall": 0.7796610169491526,
+              "f1": 0.8578088578088578,
+              "support": 236
+            },
+            "downstairs": {
+              "precision": 0.9266666666666666,
+              "recall": 0.8224852071005917,
+              "f1": 0.8714733542319749,
+              "support": 169
+            },
+            "sitting": {
+              "precision": 0.5485074626865671,
+              "recall": 0.5384615384615384,
+              "f1": 0.5434380776340111,
+              "support": 273
+            },
+            "standing": {
+              "precision": 0.6024096385542169,
+              "recall": 0.6887052341597796,
+              "f1": 0.6426735218508998,
+              "support": 363
+            }
+          }
+        }
+      },
+      "selection_macro_f1": 0.7648969441233305,
+      "elapsed_s": 0.36294769999949494
+    },
+    {
+      "epoch": 6,
+      "mean_loss": -0.6950604362147195,
+      "mean_pose_penalty": 0.0,
+      "source_selection": {
+        "pamap2": {
+          "accuracy": 0.6822498173849525,
+          "macro_f1": 0.6937319427868287,
+          "balanced_accuracy": 0.694954200750678,
+          "windows": 1369,
+          "confusion": [
+            [
+              254,
+              5,
+              61,
+              1,
+              7
+            ],
+            [
+              8,
+              195,
+              12,
+              1,
+              20
+            ],
+            [
+              4,
+              0,
+              144,
+              3,
+              18
+            ],
+            [
+              0,
+              0,
+              0,
+              91,
+              182
+            ],
+            [
+              0,
+              0,
+              0,
+              113,
+              250
+            ]
+          ],
+          "classes": {
+            "walking": {
+              "precision": 0.9548872180451128,
+              "recall": 0.774390243902439,
+              "f1": 0.8552188552188552,
+              "support": 328
+            },
+            "upstairs": {
+              "precision": 0.975,
+              "recall": 0.826271186440678,
+              "f1": 0.8944954128440367,
+              "support": 236
+            },
+            "downstairs": {
+              "precision": 0.663594470046083,
+              "recall": 0.8520710059171598,
+              "f1": 0.7461139896373057,
+              "support": 169
+            },
+            "sitting": {
+              "precision": 0.4354066985645933,
+              "recall": 0.3333333333333333,
+              "f1": 0.3775933609958506,
+              "support": 273
+            },
+            "standing": {
+              "precision": 0.5241090146750524,
+              "recall": 0.6887052341597796,
+              "f1": 0.5952380952380952,
+              "support": 363
+            }
+          }
+        }
+      },
+      "selection_macro_f1": 0.6937319427868287,
+      "elapsed_s": 0.3981201999995392
+    },
+    {
+      "epoch": 7,
+      "mean_loss": -0.7721262352807181,
+      "mean_pose_penalty": 0.0,
+      "source_selection": {
+        "pamap2": {
+          "accuracy": 0.7538349159970782,
+          "macro_f1": 0.7250515688718535,
+          "balanced_accuracy": 0.7409649280077735,
+          "windows": 1369,
+          "confusion": [
+            [
+              296,
+              10,
+              14,
+              1,
+              7
+            ],
+            [
+              14,
+              198,
+              3,
+              0,
+              21
+            ],
+            [
+              9,
+              0,
+              141,
+              3,
+              16
+            ],
+            [
+              0,
+              0,
+              0,
+              39,
+              234
+            ],
+            [
+              0,
+              0,
+              2,
+              3,
+              358
+            ]
+          ],
+          "classes": {
+            "walking": {
+              "precision": 0.9278996865203761,
+              "recall": 0.9024390243902439,
+              "f1": 0.9149922720247295,
+              "support": 328
+            },
+            "upstairs": {
+              "precision": 0.9519230769230769,
+              "recall": 0.8389830508474576,
+              "f1": 0.8918918918918919,
+              "support": 236
+            },
+            "downstairs": {
+              "precision": 0.88125,
+              "recall": 0.834319526627219,
+              "f1": 0.8571428571428571,
+              "support": 169
+            },
+            "sitting": {
+              "precision": 0.8478260869565217,
+              "recall": 0.14285714285714285,
+              "f1": 0.2445141065830721,
+              "support": 273
+            },
+            "standing": {
+              "precision": 0.5628930817610063,
+              "recall": 0.9862258953168044,
+              "f1": 0.7167167167167167,
+              "support": 363
+            }
+          }
+        }
+      },
+      "selection_macro_f1": 0.7250515688718535,
+      "elapsed_s": 0.3616731999991316
+    },
+    {
+      "epoch": 8,
+      "mean_loss": -0.7023380249738693,
+      "mean_pose_penalty": 0.0,
+      "source_selection": {
+        "pamap2": {
+          "accuracy": 0.6376917457998539,
+          "macro_f1": 0.6679897569576801,
+          "balanced_accuracy": 0.6624914753480999,
+          "windows": 1369,
+          "confusion": [
+            [
+              281,
+              1,
+              38,
+              4,
+              4
+            ],
+            [
+              31,
+              173,
+              11,
+              5,
+              16
+            ],
+            [
+              3,
+              0,
+              145,
+              6,
+              15
+            ],
+            [
+              0,
+              0,
+              0,
+              121,
+              152
+            ],
+            [
+              0,
+              0,
+              2,
+              208,
+              153
+            ]
+          ],
+          "classes": {
+            "walking": {
+              "precision": 0.8920634920634921,
+              "recall": 0.8567073170731707,
+              "f1": 0.8740279937791602,
+              "support": 328
+            },
+            "upstairs": {
+              "precision": 0.9942528735632183,
+              "recall": 0.7330508474576272,
+              "f1": 0.8439024390243902,
+              "support": 236
+            },
+            "downstairs": {
+              "precision": 0.7397959183673469,
+              "recall": 0.8579881656804734,
+              "f1": 0.7945205479452054,
+              "support": 169
+            },
+            "sitting": {
+              "precision": 0.35174418604651164,
+              "recall": 0.4432234432234432,
+              "f1": 0.39222042139384117,
+              "support": 273
+            },
+            "standing": {
+              "precision": 0.45,
+              "recall": 0.4214876033057851,
+              "f1": 0.4352773826458037,
+              "support": 363
+            }
+          }
+        }
+      },
+      "selection_macro_f1": 0.6679897569576801,
+      "elapsed_s": 0.3558266999989428
+    },
+    {
+      "epoch": 9,
+      "mean_loss": -0.6786882911409651,
+      "mean_pose_penalty": 0.0,
+      "source_selection": {
+        "pamap2": {
+          "accuracy": 0.5734112490869248,
+          "macro_f1": 0.5968404618798812,
+          "balanced_accuracy": 0.6023669526144108,
+          "windows": 1369,
+          "confusion": [
+            [
+              308,
+              0,
+              12,
+              7,
+              1
+            ],
+            [
+              90,
+              117,
+              8,
+              15,
+              6
+            ],
+            [
+              8,
+              0,
+              140,
+              10,
+              11
+            ],
+            [
+              0,
+              0,
+              0,
+              157,
+              116
+            ],
+            [
+              0,
+              0,
+              3,
+              297,
+              63
+            ]
+          ],
+          "classes": {
+            "walking": {
+              "precision": 0.7586206896551724,
+              "recall": 0.9390243902439024,
+              "f1": 0.8392370572207084,
+              "support": 328
+            },
+            "upstairs": {
+              "precision": 1.0,
+              "recall": 0.4957627118644068,
+              "f1": 0.6628895184135978,
+              "support": 236
+            },
+            "downstairs": {
+              "precision": 0.8588957055214724,
+              "recall": 0.8284023668639053,
+              "f1": 0.8433734939759037,
+              "support": 169
+            },
+            "sitting": {
+              "precision": 0.3230452674897119,
+              "recall": 0.575091575091575,
+              "f1": 0.4137022397891963,
+              "support": 273
+            },
+            "standing": {
+              "precision": 0.3197969543147208,
+              "recall": 0.17355371900826447,
+              "f1": 0.225,
+              "support": 363
+            }
+          }
+        }
+      },
+      "selection_macro_f1": 0.5968404618798812,
+      "elapsed_s": 0.3514687999995658
+    },
+    {
+      "epoch": 10,
+      "mean_loss": -0.6585588923522404,
+      "mean_pose_penalty": 0.0,
+      "source_selection": {
+        "pamap2": {
+          "accuracy": 0.7289992695398101,
+          "macro_f1": 0.7479686143406654,
+          "balanced_accuracy": 0.7333130260042641,
+          "windows": 1369,
+          "confusion": [
+            [
+              305,
+              14,
+              1,
+              5,
+              3
+            ],
+            [
+              7,
+              208,
+              0,
+              3,
+              18
+            ],
+            [
+              14,
+              10,
+              126,
+              5,
+              14
+            ],
+            [
+              0,
+              1,
+              0,
+              133,
+              139
+            ],
+            [
+              0,
+              2,
+              0,
+              135,
+              226
+            ]
+          ],
+          "classes": {
+            "walking": {
+              "precision": 0.9355828220858896,
+              "recall": 0.9298780487804879,
+              "f1": 0.9327217125382263,
+              "support": 328
+            },
+            "upstairs": {
+              "precision": 0.8851063829787233,
+              "recall": 0.8813559322033898,
+              "f1": 0.8832271762208068,
+              "support": 236
+            },
+            "downstairs": {
+              "precision": 0.9921259842519685,
+              "recall": 0.7455621301775148,
+              "f1": 0.8513513513513513,
+              "support": 169
+            },
+            "sitting": {
+              "precision": 0.47330960854092524,
+              "recall": 0.48717948717948717,
+              "f1": 0.48014440433212996,
+              "support": 273
+            },
+            "standing": {
+              "precision": 0.565,
+              "recall": 0.6225895316804407,
+              "f1": 0.5923984272608126,
+              "support": 363
+            }
+          }
+        }
+      },
+      "selection_macro_f1": 0.7479686143406654,
+      "elapsed_s": 0.355252900000778
+    },
+    {
+      "epoch": 11,
+      "mean_loss": -0.669453282228538,
+      "mean_pose_penalty": 0.0,
+      "source_selection": {
+        "pamap2": {
+          "accuracy": 0.6596055514974434,
+          "macro_f1": 0.6885031713527812,
+          "balanced_accuracy": 0.6846622786782566,
+          "windows": 1369,
+          "confusion": [
+            [
+              267,
+              7,
+              38,
+              14,
+              2
+            ],
+            [
+              6,
+              188,
+              16,
+              9,
+              17
+            ],
+            [
+              4,
+              0,
+              139,
+              12,
+              14
+            ],
+            [
+              0,
+              0,
+              0,
+              153,
+              120
+            ],
+            [
+              0,
+              0,
+              2,
+              205,
+              156
+            ]
+          ],
+          "classes": {
+            "walking": {
+              "precision": 0.9638989169675091,
+              "recall": 0.8140243902439024,
+              "f1": 0.8826446280991735,
+              "support": 328
+            },
+            "upstairs": {
+              "precision": 0.9641025641025641,
+              "recall": 0.7966101694915254,
+              "f1": 0.8723897911832946,
+              "support": 236
+            },
+            "downstairs": {
+              "precision": 0.7128205128205128,
+              "recall": 0.8224852071005917,
+              "f1": 0.7637362637362637,
+              "support": 169
+            },
+            "sitting": {
+              "precision": 0.3893129770992366,
+              "recall": 0.5604395604395604,
+              "f1": 0.4594594594594595,
+              "support": 273
+            },
+            "standing": {
+              "precision": 0.5048543689320388,
+              "recall": 0.4297520661157025,
+              "f1": 0.4642857142857143,
+              "support": 363
+            }
+          }
+        }
+      },
+      "selection_macro_f1": 0.6885031713527812,
+      "elapsed_s": 0.36211940000066534
+    },
+    {
+      "epoch": 12,
+      "mean_loss": -0.7166288316249847,
+      "mean_pose_penalty": 0.0,
+      "source_selection": {
+        "pamap2": {
+          "accuracy": 0.758217677136596,
+          "macro_f1": 0.7357789058321977,
+          "balanced_accuracy": 0.7451641798487285,
+          "windows": 1369,
+          "confusion": [
+            [
+              301,
+              11,
+              8,
+              1,
+              7
+            ],
+            [
+              9,
+              200,
+              4,
+              0,
+              23
+            ],
+            [
+              8,
+              1,
+              139,
+              3,
+              18
+            ],
+            [
+              0,
+              0,
+              0,
+              46,
+              227
+            ],
+            [
+              0,
+              1,
+              0,
+              10,
+              352
+            ]
+          ],
+          "classes": {
+            "walking": {
+              "precision": 0.9465408805031447,
+              "recall": 0.9176829268292683,
+              "f1": 0.9318885448916409,
+              "support": 328
+            },
+            "upstairs": {
+              "precision": 0.9389671361502347,
+              "recall": 0.847457627118644,
+              "f1": 0.89086859688196,
+              "support": 236
+            },
+            "downstairs": {
+              "precision": 0.9205298013245033,
+              "recall": 0.8224852071005917,
+              "f1": 0.86875,
+              "support": 169
+            },
+            "sitting": {
+              "precision": 0.7666666666666667,
+              "recall": 0.1684981684981685,
+              "f1": 0.27627627627627627,
+              "support": 273
+            },
+            "standing": {
+              "precision": 0.5614035087719298,
+              "recall": 0.9696969696969697,
+              "f1": 0.7111111111111111,
+              "support": 363
+            }
+          }
+        }
+      },
+      "selection_macro_f1": 0.7357789058321977,
+      "elapsed_s": 0.3799834000001283
+    },
+    {
+      "epoch": 13,
+      "mean_loss": -0.6558932602405548,
+      "mean_pose_penalty": 0.0,
+      "source_selection": {
+        "pamap2": {
+          "accuracy": 0.6990504017531045,
+          "macro_f1": 0.719934027079493,
+          "balanced_accuracy": 0.7175020815902154,
+          "windows": 1369,
+          "confusion": [
+            [
+              265,
+              23,
+              32,
+              4,
+              4
+            ],
+            [
+              1,
+              208,
+              6,
+              2,
+              19
+            ],
+            [
+              8,
+              3,
+              139,
+              5,
+              14
+            ],
+            [
+              0,
+              2,
+              0,
+              138,
+              133
+            ],
+            [
+              0,
+              1,
+              1,
+              154,
+              207
+            ]
+          ],
+          "classes": {
+            "walking": {
+              "precision": 0.9671532846715328,
+              "recall": 0.8079268292682927,
+              "f1": 0.8803986710963455,
+              "support": 328
+            },
+            "upstairs": {
+              "precision": 0.8776371308016878,
+              "recall": 0.8813559322033898,
+              "f1": 0.879492600422833,
+              "support": 236
+            },
+            "downstairs": {
+              "precision": 0.7808988764044944,
+              "recall": 0.8224852071005917,
+              "f1": 0.8011527377521613,
+              "support": 169
+            },
+            "sitting": {
+              "precision": 0.45544554455445546,
+              "recall": 0.5054945054945055,
+              "f1": 0.4791666666666667,
+              "support": 273
+            },
+            "standing": {
+              "precision": 0.5490716180371353,
+              "recall": 0.5702479338842975,
+              "f1": 0.5594594594594594,
+              "support": 363
+            }
+          }
+        }
+      },
+      "selection_macro_f1": 0.719934027079493,
+      "elapsed_s": 0.43119490000026417
+    },
+    {
+      "epoch": 14,
+      "mean_loss": -0.6664556060518537,
+      "mean_pose_penalty": 0.0,
+      "source_selection": {
+        "pamap2": {
+          "accuracy": 0.7027027027027027,
+          "macro_f1": 0.6725304932169636,
+          "balanced_accuracy": 0.6994753540607025,
+          "windows": 1369,
+          "confusion": [
+            [
+              224,
+              10,
+              86,
+              0,
+              8
+            ],
+            [
+              0,
+              196,
+              18,
+              0,
+              22
+            ],
+            [
+              7,
+              0,
+              142,
+              2,
+              18
+            ],
+            [
+              0,
+              0,
+              1,
+              46,
+              226
+            ],
+            [
+              0,
+              0,
+              2,
+              7,
+              354
+            ]
+          ],
+          "classes": {
+            "walking": {
+              "precision": 0.9696969696969697,
+              "recall": 0.6829268292682927,
+              "f1": 0.8014311270125224,
+              "support": 328
+            },
+            "upstairs": {
+              "precision": 0.9514563106796117,
+              "recall": 0.8305084745762712,
+              "f1": 0.8868778280542986,
+              "support": 236
+            },
+            "downstairs": {
+              "precision": 0.570281124497992,
+              "recall": 0.8402366863905325,
+              "f1": 0.6794258373205742,
+              "support": 169
+            },
+            "sitting": {
+              "precision": 0.8363636363636363,
+              "recall": 0.1684981684981685,
+              "f1": 0.2804878048780488,
+              "support": 273
+            },
+            "standing": {
+              "precision": 0.5636942675159236,
+              "recall": 0.9752066115702479,
+              "f1": 0.7144298688193743,
+              "support": 363
+            }
+          }
+        }
+      },
+      "selection_macro_f1": 0.6725304932169636,
+      "elapsed_s": 0.3900218999988283
+    },
+    {
+      "epoch": 15,
+      "mean_loss": -0.7053221200193678,
+      "mean_pose_penalty": 0.0,
+      "source_selection": {
+        "pamap2": {
+          "accuracy": 0.6340394448502557,
+          "macro_f1": 0.6607853115315506,
+          "balanced_accuracy": 0.6539105931510034,
+          "windows": 1369,
+          "confusion": [
+            [
+              281,
+              2,
+              37,
+              5,
+              3
+            ],
+            [
+              14,
+              187,
+              13,
+              1,
+              21
+            ],
+            [
+              8,
+              2,
+              141,
+              5,
+              13
+            ],
+            [
+              0,
+              0,
+              0,
+              80,
+              193
+            ],
+            [
+              0,
+              0,
+              1,
+              183,
+              179
+            ]
+          ],
+          "classes": {
+            "walking": {
+              "precision": 0.9273927392739274,
+              "recall": 0.8567073170731707,
+              "f1": 0.8906497622820919,
+              "support": 328
+            },
+            "upstairs": {
+              "precision": 0.9790575916230366,
+              "recall": 0.7923728813559322,
+              "f1": 0.8758782201405152,
+              "support": 236
+            },
+            "downstairs": {
+              "precision": 0.734375,
+              "recall": 0.834319526627219,
+              "f1": 0.7811634349030471,
+              "support": 169
+            },
+            "sitting": {
+              "precision": 0.291970802919708,
+              "recall": 0.29304029304029305,
+              "f1": 0.29250457038391225,
+              "support": 273
+            },
+            "standing": {
+              "precision": 0.43765281173594134,
+              "recall": 0.4931129476584022,
+              "f1": 0.4637305699481865,
+              "support": 363
+            }
+          }
+        }
+      },
+      "selection_macro_f1": 0.6607853115315506,
+      "elapsed_s": 0.3864789000017481
+    },
+    {
+      "epoch": 16,
+      "mean_loss": -0.700899920293263,
+      "mean_pose_penalty": 0.0,
+      "source_selection": {
+        "pamap2": {
+          "accuracy": 0.6318480642804967,
+          "macro_f1": 0.6660581728309214,
+          "balanced_accuracy": 0.6702512076009187,
+          "windows": 1369,
+          "confusion": [
+            [
+              278,
+              7,
+              35,
+              6,
+              2
+            ],
+            [
+              4,
+              199,
+              12,
+              7,
+              14
+            ],
+            [
+              6,
+              0,
+              144,
+              7,
+              12
+            ],
+            [
+              0,
+              0,
+              1,
+              150,
+              122
+            ],
+            [
+              0,
+              0,
+              1,
+              268,
+              94
+            ]
+          ],
+          "classes": {
+            "walking": {
+              "precision": 0.9652777777777778,
+              "recall": 0.8475609756097561,
+              "f1": 0.9025974025974026,
+              "support": 328
+            },
+            "upstairs": {
+              "precision": 0.9660194174757282,
+              "recall": 0.8432203389830508,
+              "f1": 0.9004524886877828,
+              "support": 236
+            },
+            "downstairs": {
+              "precision": 0.7461139896373057,
+              "recall": 0.8520710059171598,
+              "f1": 0.7955801104972375,
+              "support": 169
+            },
+            "sitting": {
+              "precision": 0.3424657534246575,
+              "recall": 0.5494505494505495,
+              "f1": 0.4219409282700422,
+              "support": 273
+            },
+            "standing": {
+              "precision": 0.38524590163934425,
+              "recall": 0.25895316804407714,
+              "f1": 0.30971993410214166,
+              "support": 363
+            }
+          }
+        }
+      },
+      "selection_macro_f1": 0.6660581728309214,
+      "elapsed_s": 0.3777107999994769
+    },
+    {
+      "epoch": 17,
+      "mean_loss": -0.7882143557071686,
+      "mean_pose_penalty": 0.0,
+      "source_selection": {
+        "pamap2": {
+          "accuracy": 0.7472607742878014,
+          "macro_f1": 0.7198559525711422,
+          "balanced_accuracy": 0.7379587384702051,
+          "windows": 1369,
+          "confusion": [
+            [
+              271,
+              23,
+              27,
+              1,
+              6
+            ],
+            [
+              4,
+              208,
+              3,
+              0,
+              21
+            ],
+            [
+              8,
+              1,
+              140,
+              3,
+              17
+            ],
+            [
+              0,
+              0,
+              0,
+              45,
+              228
+            ],
+            [
+              0,
+              1,
+              0,
+              3,
+              359
+            ]
+          ],
+          "classes": {
+            "walking": {
+              "precision": 0.9575971731448764,
+              "recall": 0.8262195121951219,
+              "f1": 0.8870703764320785,
+              "support": 328
+            },
+            "upstairs": {
+              "precision": 0.8927038626609443,
+              "recall": 0.8813559322033898,
+              "f1": 0.8869936034115139,
+              "support": 236
+            },
+            "downstairs": {
+              "precision": 0.8235294117647058,
+              "recall": 0.8284023668639053,
+              "f1": 0.8259587020648967,
+              "support": 169
+            },
+            "sitting": {
+              "precision": 0.8653846153846154,
+              "recall": 0.16483516483516483,
+              "f1": 0.27692307692307694,
+              "support": 273
+            },
+            "standing": {
+              "precision": 0.5689381933438986,
+              "recall": 0.9889807162534435,
+              "f1": 0.7223340040241448,
+              "support": 363
+            }
+          }
+        }
+      },
+      "selection_macro_f1": 0.7198559525711422,
+      "elapsed_s": 0.3596684999993158
+    },
+    {
+      "epoch": 18,
+      "mean_loss": -0.6838218884808677,
+      "mean_pose_penalty": 0.0,
+      "source_selection": {
+        "pamap2": {
+          "accuracy": 0.6968590211833455,
+          "macro_f1": 0.7167103755701654,
+          "balanced_accuracy": 0.7169123607741108,
+          "windows": 1369,
+          "confusion": [
+            [
+              265,
+              7,
+              48,
+              3,
+              5
+            ],
+            [
+              8,
+              193,
+              14,
+              1,
+              20
+            ],
+            [
+              4,
+              1,
+              148,
+              4,
+              12
+            ],
+            [
+              0,
+              0,
+              0,
+              137,
+              136
+            ],
+            [
+              0,
+              0,
+              2,
+              150,
+              211
+            ]
+          ],
+          "classes": {
+            "walking": {
+              "precision": 0.9566787003610109,
+              "recall": 0.8079268292682927,
+              "f1": 0.8760330578512396,
+              "support": 328
+            },
+            "upstairs": {
+              "precision": 0.9601990049751243,
+              "recall": 0.8177966101694916,
+              "f1": 0.8832951945080092,
+              "support": 236
+            },
+            "downstairs": {
+              "precision": 0.6981132075471698,
+              "recall": 0.8757396449704142,
+              "f1": 0.7769028871391076,
+              "support": 169
+            },
+            "sitting": {
+              "precision": 0.46440677966101696,
+              "recall": 0.5018315018315018,
+              "f1": 0.4823943661971831,
+              "support": 273
+            },
+            "standing": {
+              "precision": 0.5494791666666666,
+              "recall": 0.581267217630854,
+              "f1": 0.5649263721552878,
+              "support": 363
+            }
+          }
+        }
+      },
+      "selection_macro_f1": 0.7167103755701654,
+      "elapsed_s": 0.3644072999995842
+    },
+    {
+      "epoch": 19,
+      "mean_loss": -0.6804879759039197,
+      "mean_pose_penalty": 0.0,
+      "source_selection": {
+        "pamap2": {
+          "accuracy": 0.7655222790357925,
+          "macro_f1": 0.7432120280856221,
+          "balanced_accuracy": 0.7497311963816211,
+          "windows": 1369,
+          "confusion": [
+            [
+              311,
+              3,
+              7,
+              1,
+              6
+            ],
+            [
+              20,
+              193,
+              1,
+              0,
+              22
+            ],
+            [
+              8,
+              1,
+              139,
+              3,
+              18
+            ],
+            [
+              0,
+              0,
+              0,
+              49,
+              224
+            ],
+            [
+              0,
+              0,
+              1,
+              6,
+              356
+            ]
+          ],
+          "classes": {
+            "walking": {
+              "precision": 0.9174041297935103,
+              "recall": 0.948170731707317,
+              "f1": 0.9325337331334332,
+              "support": 328
+            },
+            "upstairs": {
+              "precision": 0.9796954314720813,
+              "recall": 0.8177966101694916,
+              "f1": 0.8914549653579676,
+              "support": 236
+            },
+            "downstairs": {
+              "precision": 0.9391891891891891,
+              "recall": 0.8224852071005917,
+              "f1": 0.8769716088328076,
+              "support": 169
+            },
+            "sitting": {
+              "precision": 0.8305084745762712,
+              "recall": 0.1794871794871795,
+              "f1": 0.29518072289156627,
+              "support": 273
+            },
+            "standing": {
+              "precision": 0.5686900958466453,
+              "recall": 0.9807162534435262,
+              "f1": 0.7199191102123357,
+              "support": 363
+            }
+          }
+        }
+      },
+      "selection_macro_f1": 0.7432120280856221,
+      "elapsed_s": 0.36080289999881643
+    },
+    {
+      "epoch": 20,
+      "mean_loss": -0.6739484480449132,
+      "mean_pose_penalty": 0.0,
+      "source_selection": {
+        "pamap2": {
+          "accuracy": 0.7158509861212564,
+          "macro_f1": 0.6906764958267428,
+          "balanced_accuracy": 0.7147705673653373,
+          "windows": 1369,
+          "confusion": [
+            [
+              233,
+              4,
+              83,
+              1,
+              7
+            ],
+            [
+              2,
+              191,
+              20,
+              0,
+              23
+            ],
+            [
+              1,
+              0,
+              150,
+              2,
+              16
+            ],
+            [
+              0,
+              0,
+              1,
+              53,
+              219
+            ],
+            [
+              0,
+              0,
+              1,
+              9,
+              353
+            ]
+          ],
+          "classes": {
+            "walking": {
+              "precision": 0.9872881355932204,
+              "recall": 0.7103658536585366,
+              "f1": 0.8262411347517731,
+              "support": 328
+            },
+            "upstairs": {
+              "precision": 0.9794871794871794,
+              "recall": 0.809322033898305,
+              "f1": 0.8863109048723898,
+              "support": 236
+            },
+            "downstairs": {
+              "precision": 0.5882352941176471,
+              "recall": 0.8875739644970414,
+              "f1": 0.7075471698113207,
+              "support": 169
+            },
+            "sitting": {
+              "precision": 0.8153846153846154,
+              "recall": 0.19413919413919414,
+              "f1": 0.3136094674556213,
+              "support": 273
+            },
+            "standing": {
+              "precision": 0.5711974110032363,
+              "recall": 0.9724517906336089,
+              "f1": 0.7196738022426096,
+              "support": 363
+            }
+          }
+        }
+      },
+      "selection_macro_f1": 0.6906764958267428,
+      "elapsed_s": 0.3588691999993898
+    }
+  ],
+  "optimizer_steps": 700,
+  "source_partitions": {
+    "uci_har": {
+      "source_train": {
+        "windows": 5945,
+        "shape": [
+          5945,
+          3,
+          64
+        ],
+        "class_counts": [
+          1226,
+          1073,
+          986,
+          1286,
+          1374
+        ],
+        "subjects": [
+          "uci_har:1",
+          "uci_har:11",
+          "uci_har:14",
+          "uci_har:15",
+          "uci_har:16",
+          "uci_har:17",
+          "uci_har:19",
+          "uci_har:21",
+          "uci_har:22",
+          "uci_har:23",
+          "uci_har:25",
+          "uci_har:26",
+          "uci_har:27",
+          "uci_har:28",
+          "uci_har:29",
+          "uci_har:3",
+          "uci_har:30",
+          "uci_har:5",
+          "uci_har:6",
+          "uci_har:7",
+          "uci_har:8"
+        ],
+        "by_subject": {
+          "uci_har:1": [
+            95,
+            53,
+            49,
+            47,
+            53
+          ],
+          "uci_har:11": [
+            59,
+            54,
+            46,
+            53,
+            47
+          ],
+          "uci_har:14": [
+            59,
+            54,
+            45,
+            54,
+            60
+          ],
+          "uci_har:15": [
+            54,
+            48,
+            42,
+            59,
+            53
+          ],
+          "uci_har:16": [
+            51,
+            51,
+            47,
+            69,
+            78
+          ],
+          "uci_har:17": [
+            61,
+            48,
+            46,
+            64,
+            78
+          ],
+          "uci_har:19": [
+            52,
+            40,
+            39,
+            73,
+            73
+          ],
+          "uci_har:21": [
+            52,
+            47,
+            45,
+            85,
+            89
+          ],
+          "uci_har:22": [
+            46,
+            42,
+            36,
+            62,
+            63
+          ],
+          "uci_har:23": [
+            59,
+            51,
+            54,
+            68,
+            68
+          ],
+          "uci_har:25": [
+            74,
+            65,
+            58,
+            65,
+            74
+          ],
+          "uci_har:26": [
+            59,
+            55,
+            50,
+            78,
+            74
+          ],
+          "uci_har:27": [
+            57,
+            51,
+            44,
+            70,
+            80
+          ],
+          "uci_har:28": [
+            54,
+            51,
+            46,
+            72,
+            79
+          ],
+          "uci_har:29": [
+            53,
+            49,
+            48,
+            60,
+            65
+          ],
+          "uci_har:3": [
+            58,
+            59,
+            49,
+            52,
+            61
+          ],
+          "uci_har:30": [
+            65,
+            65,
+            62,
+            62,
+            59
+          ],
+          "uci_har:5": [
+            56,
+            47,
+            47,
+            44,
+            56
+          ],
+          "uci_har:6": [
+            57,
+            51,
+            48,
+            55,
+            57
+          ],
+          "uci_har:7": [
+            57,
+            51,
+            47,
+            48,
+            53
+          ],
+          "uci_har:8": [
+            48,
+            41,
+            38,
+            46,
+            54
+          ]
+        },
+        "known_records": [],
+        "unknown_record_windows": 5945,
+        "physical_X_sha256": "1705bea6f612cf72b4a853fa9bea17da43ed0166c32193722d61b4b8f8373087",
+        "y_sha256": "89a14eb5d28e2ebb185e06bfb0f75784936b6307ac29b917a8b68be700afbb51",
+        "metadata_sha256": "d2495d1ac2a4fcaa4242fd491290dc161cdc2d07296e6a4d9db6074ee49aea92"
+      },
+      "source_validation": {
+        "windows": 2410,
+        "shape": [
+          2410,
+          3,
+          64
+        ],
+        "class_counts": [
+          496,
+          471,
+          420,
+          491,
+          532
+        ],
+        "subjects": [
+          "uci_har:10",
+          "uci_har:12",
+          "uci_har:13",
+          "uci_har:18",
+          "uci_har:2",
+          "uci_har:20",
+          "uci_har:24",
+          "uci_har:4",
+          "uci_har:9"
+        ],
+        "by_subject": {
+          "uci_har:10": [
+            53,
+            47,
+            38,
+            54,
+            44
+          ],
+          "uci_har:12": [
+            50,
+            52,
+            46,
+            51,
+            61
+          ],
+          "uci_har:13": [
+            57,
+            55,
+            47,
+            49,
+            57
+          ],
+          "uci_har:18": [
+            56,
+            58,
+            55,
+            57,
+            73
+          ],
+          "uci_har:2": [
+            59,
+            48,
+            47,
+            46,
+            54
+          ],
+          "uci_har:20": [
+            51,
+            51,
+            45,
+            66,
+            73
+          ],
+          "uci_har:24": [
+            58,
+            59,
+            55,
+            68,
+            69
+          ],
+          "uci_har:4": [
+            60,
+            52,
+            45,
+            50,
+            56
+          ],
+          "uci_har:9": [
+            52,
+            49,
+            42,
+            50,
+            45
+          ]
+        },
+        "known_records": [],
+        "unknown_record_windows": 2410,
+        "physical_X_sha256": "2bf88690c955d1824315fbf00d73a76678fc9b1309bde2048a97c1c7bed99264",
+        "y_sha256": "cf124bb025e737d2ad7af7cae046f80821e5b19d0601c7faa1edab6d95e9223e",
+        "metadata_sha256": "2b88c6cf99d7b311bf31d60f3777d8e292e995e8fa62a19befc294277489027f"
+      }
+    },
+    "pamap2": {
+      "source_train": {
+        "windows": 4371,
+        "shape": [
+          4371,
+          3,
+          64
+        ],
+        "class_counts": [
+          965,
+          647,
+          617,
+          1133,
+          1009
+        ],
+        "subjects": [
+          "pamap2:101",
+          "pamap2:102",
+          "pamap2:103",
+          "pamap2:104",
+          "pamap2:105",
+          "pamap2:108"
+        ],
+        "by_subject": {
+          "pamap2:101": [
+            85,
+            119,
+            113,
+            179,
+            164
+          ],
+          "pamap2:102": [
+            236,
+            133,
+            115,
+            173,
+            185
+          ],
+          "pamap2:103": [
+            163,
+            76,
+            115,
+            215,
+            140
+          ],
+          "pamap2:104": [
+            188,
+            126,
+            109,
+            198,
+            186
+          ],
+          "pamap2:105": [
+            212,
+            107,
+            96,
+            190,
+            156
+          ],
+          "pamap2:108": [
+            81,
+            86,
+            69,
+            178,
+            178
+          ]
+        },
+        "known_records": [
+          "Protocol/subject101.dat",
+          "Protocol/subject102.dat",
+          "Protocol/subject103.dat",
+          "Protocol/subject104.dat",
+          "Protocol/subject105.dat",
+          "Protocol/subject108.dat"
+        ],
+        "unknown_record_windows": 0,
+        "physical_X_sha256": "5610f04582c68c7436ba7a83b33c8a907c217de7fa3132a9340d22b3c59904e6",
+        "y_sha256": "06411299de0aa7fc72e7e09c3b54d519c8c39a7e98027d2c4dda80c1620a8709",
+        "metadata_sha256": "fe512a0da39ea94470a6c5a77e6c6d4ca2f73539cd809a0f232c954d68bbada9"
+      },
+      "source_validation": {
+        "windows": 1369,
+        "shape": [
+          1369,
+          3,
+          64
+        ],
+        "class_counts": [
+          328,
+          236,
+          169,
+          273,
+          363
+        ],
+        "subjects": [
+          "pamap2:106",
+          "pamap2:107"
+        ],
+        "by_subject": {
+          "pamap2:106": [
+            156,
+            101,
+            83,
+            179,
+            169
+          ],
+          "pamap2:107": [
+            172,
+            135,
+            86,
+            94,
+            194
+          ]
+        },
+        "known_records": [
+          "Protocol/subject106.dat",
+          "Protocol/subject107.dat"
+        ],
+        "unknown_record_windows": 0,
+        "physical_X_sha256": "76f3a8ea2de08c6ae52d243c40dce5ab6ae8e2f3206324262f6c971b1ea81735",
+        "y_sha256": "072b3eb352e9de4b93586c54a5604f74bd1399b077377dc57f491a0104bfe66e",
+        "metadata_sha256": "a07fb6ff323fe2d266d68aacbaed3489557e0ee7a8b1b4ea544466b38d8330c7"
+      }
+    }
+  },
+  "validation": {
+    "uci_har": {
+      "role": "previously_seen_cross_library_development",
+      "clean": {
+        "accuracy": 0.17427385892116182,
+        "macro_f1": 0.059363957597173146,
+        "balanced_accuracy": 0.2,
+        "windows": 2410,
+        "confusion": [
+          [
+            0,
+            0,
+            496,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            471,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            420,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            491,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            532,
+            0,
+            0
+          ]
+        ],
+        "classes": {
+          "walking": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0,
+            "support": 496
+          },
+          "upstairs": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0,
+            "support": 471
+          },
+          "downstairs": {
+            "precision": 0.17427385892116182,
+            "recall": 1.0,
+            "f1": 0.2968197879858657,
+            "support": 420
+          },
+          "sitting": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0,
+            "support": 491
+          },
+          "standing": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0,
+            "support": 532
+          }
+        }
+      },
+      "predicted_counts": [
+        0,
+        0,
+        2410,
+        0,
+        0
+      ],
+      "subjects": {
+        "uci_har:10": {
+          "accuracy": 0.16101694915254236,
+          "macro_f1": 0.05547445255474452,
+          "balanced_accuracy": 0.2,
+          "windows": 236,
+          "confusion": [
+            [
+              0,
+              0,
+              53,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              47,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              38,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              54,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              44,
+              0,
+              0
+            ]
+          ],
+          "classes": {
+            "walking": {
+              "precision": 0.0,
+              "recall": 0.0,
+              "f1": 0.0,
+              "support": 53
+            },
+            "upstairs": {
+              "precision": 0.0,
+              "recall": 0.0,
+              "f1": 0.0,
+              "support": 47
+            },
+            "downstairs": {
+              "precision": 0.16101694915254236,
+              "recall": 1.0,
+              "f1": 0.2773722627737226,
+              "support": 38
+            },
+            "sitting": {
+              "precision": 0.0,
+              "recall": 0.0,
+              "f1": 0.0,
+              "support": 54
+            },
+            "standing": {
+              "precision": 0.0,
+              "recall": 0.0,
+              "f1": 0.0,
+              "support": 44
+            }
+          }
+        },
+        "uci_har:12": {
+          "accuracy": 0.17692307692307693,
+          "macro_f1": 0.06013071895424836,
+          "balanced_accuracy": 0.2,
+          "windows": 260,
+          "confusion": [
+            [
+              0,
+              0,
+              50,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              52,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              46,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              51,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              61,
+              0,
+              0
+            ]
+          ],
+          "classes": {
+            "walking": {
+              "precision": 0.0,
+              "recall": 0.0,
+              "f1": 0.0,
+              "support": 50
+            },
+            "upstairs": {
+              "precision": 0.0,
+              "recall": 0.0,
+              "f1": 0.0,
+              "support": 52
+            },
+            "downstairs": {
+              "precision": 0.17692307692307693,
+              "recall": 1.0,
+              "f1": 0.3006535947712418,
+              "support": 46
+            },
+            "sitting": {
+              "precision": 0.0,
+              "recall": 0.0,
+              "f1": 0.0,
+              "support": 51
+            },
+            "standing": {
+              "precision": 0.0,
+              "recall": 0.0,
+              "f1": 0.0,
+              "support": 61
+            }
+          }
+        },
+        "uci_har:13": {
+          "accuracy": 0.17735849056603772,
+          "macro_f1": 0.06025641025641025,
+          "balanced_accuracy": 0.2,
+          "windows": 265,
+          "confusion": [
+            [
+              0,
+              0,
+              57,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              55,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              47,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              49,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              57,
+              0,
+              0
+            ]
+          ],
+          "classes": {
+            "walking": {
+              "precision": 0.0,
+              "recall": 0.0,
+              "f1": 0.0,
+              "support": 57
+            },
+            "upstairs": {
+              "precision": 0.0,
+              "recall": 0.0,
+              "f1": 0.0,
+              "support": 55
+            },
+            "downstairs": {
+              "precision": 0.17735849056603772,
+              "recall": 1.0,
+              "f1": 0.30128205128205127,
+              "support": 47
+            },
+            "sitting": {
+              "precision": 0.0,
+              "recall": 0.0,
+              "f1": 0.0,
+              "support": 49
+            },
+            "standing": {
+              "precision": 0.0,
+              "recall": 0.0,
+              "f1": 0.0,
+              "support": 57
+            }
+          }
+        },
+        "uci_har:18": {
+          "accuracy": 0.18394648829431437,
+          "macro_f1": 0.062146892655367235,
+          "balanced_accuracy": 0.2,
+          "windows": 299,
+          "confusion": [
+            [
+              0,
+              0,
+              56,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              58,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              55,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              57,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              73,
+              0,
+              0
+            ]
+          ],
+          "classes": {
+            "walking": {
+              "precision": 0.0,
+              "recall": 0.0,
+              "f1": 0.0,
+              "support": 56
+            },
+            "upstairs": {
+              "precision": 0.0,
+              "recall": 0.0,
+              "f1": 0.0,
+              "support": 58
+            },
+            "downstairs": {
+              "precision": 0.18394648829431437,
+              "recall": 1.0,
+              "f1": 0.3107344632768362,
+              "support": 55
+            },
+            "sitting": {
+              "precision": 0.0,
+              "recall": 0.0,
+              "f1": 0.0,
+              "support": 57
+            },
+            "standing": {
+              "precision": 0.0,
+              "recall": 0.0,
+              "f1": 0.0,
+              "support": 73
+            }
+          }
+        },
+        "uci_har:2": {
+          "accuracy": 0.18503937007874016,
+          "macro_f1": 0.06245847176079734,
+          "balanced_accuracy": 0.2,
+          "windows": 254,
+          "confusion": [
+            [
+              0,
+              0,
+              59,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              48,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              47,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              46,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              54,
+              0,
+              0
+            ]
+          ],
+          "classes": {
+            "walking": {
+              "precision": 0.0,
+              "recall": 0.0,
+              "f1": 0.0,
+              "support": 59
+            },
+            "upstairs": {
+              "precision": 0.0,
+              "recall": 0.0,
+              "f1": 0.0,
+              "support": 48
+            },
+            "downstairs": {
+              "precision": 0.18503937007874016,
+              "recall": 1.0,
+              "f1": 0.3122923588039867,
+              "support": 47
+            },
+            "sitting": {
+              "precision": 0.0,
+              "recall": 0.0,
+              "f1": 0.0,
+              "support": 46
+            },
+            "standing": {
+              "precision": 0.0,
+              "recall": 0.0,
+              "f1": 0.0,
+              "support": 54
+            }
+          }
+        },
+        "uci_har:20": {
+          "accuracy": 0.15734265734265734,
+          "macro_f1": 0.05438066465256798,
+          "balanced_accuracy": 0.2,
+          "windows": 286,
+          "confusion": [
+            [
+              0,
+              0,
+              51,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              51,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              45,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              66,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              73,
+              0,
+              0
+            ]
+          ],
+          "classes": {
+            "walking": {
+              "precision": 0.0,
+              "recall": 0.0,
+              "f1": 0.0,
+              "support": 51
+            },
+            "upstairs": {
+              "precision": 0.0,
+              "recall": 0.0,
+              "f1": 0.0,
+              "support": 51
+            },
+            "downstairs": {
+              "precision": 0.15734265734265734,
+              "recall": 1.0,
+              "f1": 0.2719033232628399,
+              "support": 45
+            },
+            "sitting": {
+              "precision": 0.0,
+              "recall": 0.0,
+              "f1": 0.0,
+              "support": 66
+            },
+            "standing": {
+              "precision": 0.0,
+              "recall": 0.0,
+              "f1": 0.0,
+              "support": 73
+            }
+          }
+        },
+        "uci_har:24": {
+          "accuracy": 0.1779935275080906,
+          "macro_f1": 0.06043956043956043,
+          "balanced_accuracy": 0.2,
+          "windows": 309,
+          "confusion": [
+            [
+              0,
+              0,
+              58,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              59,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              55,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              68,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              69,
+              0,
+              0
+            ]
+          ],
+          "classes": {
+            "walking": {
+              "precision": 0.0,
+              "recall": 0.0,
+              "f1": 0.0,
+              "support": 58
+            },
+            "upstairs": {
+              "precision": 0.0,
+              "recall": 0.0,
+              "f1": 0.0,
+              "support": 59
+            },
+            "downstairs": {
+              "precision": 0.1779935275080906,
+              "recall": 1.0,
+              "f1": 0.3021978021978022,
+              "support": 55
+            },
+            "sitting": {
+              "precision": 0.0,
+              "recall": 0.0,
+              "f1": 0.0,
+              "support": 68
+            },
+            "standing": {
+              "precision": 0.0,
+              "recall": 0.0,
+              "f1": 0.0,
+              "support": 69
+            }
+          }
+        },
+        "uci_har:4": {
+          "accuracy": 0.17110266159695817,
+          "macro_f1": 0.05844155844155844,
+          "balanced_accuracy": 0.2,
+          "windows": 263,
+          "confusion": [
+            [
+              0,
+              0,
+              60,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              52,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              45,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              50,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              56,
+              0,
+              0
+            ]
+          ],
+          "classes": {
+            "walking": {
+              "precision": 0.0,
+              "recall": 0.0,
+              "f1": 0.0,
+              "support": 60
+            },
+            "upstairs": {
+              "precision": 0.0,
+              "recall": 0.0,
+              "f1": 0.0,
+              "support": 52
+            },
+            "downstairs": {
+              "precision": 0.17110266159695817,
+              "recall": 1.0,
+              "f1": 0.2922077922077922,
+              "support": 45
+            },
+            "sitting": {
+              "precision": 0.0,
+              "recall": 0.0,
+              "f1": 0.0,
+              "support": 50
+            },
+            "standing": {
+              "precision": 0.0,
+              "recall": 0.0,
+              "f1": 0.0,
+              "support": 56
+            }
+          }
+        },
+        "uci_har:9": {
+          "accuracy": 0.17647058823529413,
+          "macro_f1": 0.06,
+          "balanced_accuracy": 0.2,
+          "windows": 238,
+          "confusion": [
+            [
+              0,
+              0,
+              52,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              49,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              42,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              50,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              45,
+              0,
+              0
+            ]
+          ],
+          "classes": {
+            "walking": {
+              "precision": 0.0,
+              "recall": 0.0,
+              "f1": 0.0,
+              "support": 52
+            },
+            "upstairs": {
+              "precision": 0.0,
+              "recall": 0.0,
+              "f1": 0.0,
+              "support": 49
+            },
+            "downstairs": {
+              "precision": 0.17647058823529413,
+              "recall": 1.0,
+              "f1": 0.3,
+              "support": 42
+            },
+            "sitting": {
+              "precision": 0.0,
+              "recall": 0.0,
+              "f1": 0.0,
+              "support": 50
+            },
+            "standing": {
+              "precision": 0.0,
+              "recall": 0.0,
+              "f1": 0.0,
+              "support": 45
+            }
+          }
+        }
+      },
+      "stress": {
+        "identity": {
+          "accuracy": 0.17427385892116182,
+          "macro_f1": 0.059363957597173146,
+          "balanced_accuracy": 0.2,
+          "windows": 2410,
+          "confusion": [
+            [
+              0,
+              0,
+              496,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              471,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              420,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              491,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              532,
+              0,
+              0
+            ]
+          ],
+          "classes": {
+            "walking": {
+              "precision": 0.0,
+              "recall": 0.0,
+              "f1": 0.0,
+              "support": 496
+            },
+            "upstairs": {
+              "precision": 0.0,
+              "recall": 0.0,
+              "f1": 0.0,
+              "support": 471
+            },
+            "downstairs": {
+              "precision": 0.17427385892116182,
+              "recall": 1.0,
+              "f1": 0.2968197879858657,
+              "support": 420
+            },
+            "sitting": {
+              "precision": 0.0,
+              "recall": 0.0,
+              "f1": 0.0,
+              "support": 491
+            },
+            "standing": {
+              "precision": 0.0,
+              "recall": 0.0,
+              "f1": 0.0,
+              "support": 532
+            }
+          },
+          "prediction_agreement_with_clean": 1.0
+        },
+        "z90": {
+          "accuracy": 0.5058091286307054,
+          "macro_f1": 0.4621341656862761,
+          "balanced_accuracy": 0.49918102595504965,
+          "windows": 2410,
+          "confusion": [
+            [
+              185,
+              267,
+              44,
+              0,
+              0
+            ],
+            [
+              24,
+              419,
+              28,
+              0,
+              0
+            ],
+            [
+              80,
+              208,
+              132,
+              0,
+              0
+            ],
+            [
+              0,
+              14,
+              24,
+              71,
+              382
+            ],
+            [
+              0,
+              64,
+              0,
+              56,
+              412
+            ]
+          ],
+          "classes": {
+            "walking": {
+              "precision": 0.6401384083044983,
+              "recall": 0.37298387096774194,
+              "f1": 0.4713375796178344,
+              "support": 496
+            },
+            "upstairs": {
+              "precision": 0.43106995884773663,
+              "recall": 0.8895966029723992,
+              "f1": 0.5807345807345807,
+              "support": 471
+            },
+            "downstairs": {
+              "precision": 0.5789473684210527,
+              "recall": 0.3142857142857143,
+              "f1": 0.4074074074074074,
+              "support": 420
+            },
+            "sitting": {
+              "precision": 0.5590551181102362,
+              "recall": 0.1446028513238289,
+              "f1": 0.2297734627831715,
+              "support": 491
+            },
+            "standing": {
+              "precision": 0.5188916876574308,
+              "recall": 0.7744360902255639,
+              "f1": 0.6214177978883861,
+              "support": 532
+            }
+          },
+          "prediction_agreement_with_clean": 0.0946058091286307
+        },
+        "x90": {
+          "accuracy": 0.17468879668049792,
+          "macro_f1": 0.06097322533317214,
+          "balanced_accuracy": 0.20037306642402183,
+          "windows": 2410,
+          "confusion": [
+            [
+              0,
+              0,
+              496,
+              0,
+              0
+            ],
+            [
+              0,
+              2,
+              469,
+              0,
+              0
+            ],
+            [
+              0,
+              1,
+              419,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              491,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              532,
+              0,
+              0
+            ]
+          ],
+          "classes": {
+            "walking": {
+              "precision": 0.0,
+              "recall": 0.0,
+              "f1": 0.0,
+              "support": 496
+            },
+            "upstairs": {
+              "precision": 0.6666666666666666,
+              "recall": 0.004246284501061571,
+              "f1": 0.008438818565400843,
+              "support": 471
+            },
+            "downstairs": {
+              "precision": 0.17407561279601164,
+              "recall": 0.9976190476190476,
+              "f1": 0.29642730810045986,
+              "support": 420
+            },
+            "sitting": {
+              "precision": 0.0,
+              "recall": 0.0,
+              "f1": 0.0,
+              "support": 491
+            },
+            "standing": {
+              "precision": 0.0,
+              "recall": 0.0,
+              "f1": 0.0,
+              "support": 532
+            }
+          },
+          "prediction_agreement_with_clean": 0.9987551867219917
+        },
+        "cycle_xyz": {
+          "accuracy": 0.14564315352697096,
+          "macro_f1": 0.06658523372026234,
+          "balanced_accuracy": 0.14322995317178785,
+          "windows": 2410,
+          "confusion": [
+            [
+              9,
+              0,
+              3,
+              484,
+              0
+            ],
+            [
+              26,
+              9,
+              21,
+              415,
+              0
+            ],
+            [
+              126,
+              11,
+              2,
+              281,
+              0
+            ],
+            [
+              0,
+              0,
+              160,
+              331,
+              0
+            ],
+            [
+              0,
+              0,
+              11,
+              521,
+              0
+            ]
+          ],
+          "classes": {
+            "walking": {
+              "precision": 0.055900621118012424,
+              "recall": 0.018145161290322582,
+              "f1": 0.0273972602739726,
+              "support": 496
+            },
+            "upstairs": {
+              "precision": 0.45,
+              "recall": 0.01910828025477707,
+              "f1": 0.03665987780040733,
+              "support": 471
+            },
+            "downstairs": {
+              "precision": 0.01015228426395939,
+              "recall": 0.004761904761904762,
+              "f1": 0.006482982171799027,
+              "support": 420
+            },
+            "sitting": {
+              "precision": 0.16289370078740156,
+              "recall": 0.6741344195519349,
+              "f1": 0.2623860483551328,
+              "support": 491
+            },
+            "standing": {
+              "precision": 0.0,
+              "recall": 0.0,
+              "f1": 0.0,
+              "support": 532
+            }
+          },
+          "prediction_agreement_with_clean": 0.08174273858921162
+        },
+        "flip_xy": {
+          "accuracy": 0.1946058091286307,
+          "macro_f1": 0.06802456432551418,
+          "balanced_accuracy": 0.19110788243586252,
+          "windows": 2410,
+          "confusion": [
+            [
+              0,
+              0,
+              0,
+              496,
+              0
+            ],
+            [
+              0,
+              4,
+              2,
+              465,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              420,
+              0
+            ],
+            [
+              0,
+              26,
+              0,
+              465,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              532,
+              0
+            ]
+          ],
+          "classes": {
+            "walking": {
+              "precision": 0.0,
+              "recall": 0.0,
+              "f1": 0.0,
+              "support": 496
+            },
+            "upstairs": {
+              "precision": 0.13333333333333333,
+              "recall": 0.008492569002123142,
+              "f1": 0.015968063872255488,
+              "support": 471
+            },
+            "downstairs": {
+              "precision": 0.0,
+              "recall": 0.0,
+              "f1": 0.0,
+              "support": 420
+            },
+            "sitting": {
+              "precision": 0.19554247266610597,
+              "recall": 0.9470468431771895,
+              "f1": 0.32415475775531544,
+              "support": 491
+            },
+            "standing": {
+              "precision": 0.0,
+              "recall": 0.0,
+              "f1": 0.0,
+              "support": 532
+            }
+          },
+          "prediction_agreement_with_clean": 0.0008298755186721991
+        }
+      },
+      "fusion_ablation": {},
+      "batch_transform_inference_us_per_window": 13.137551867284138
+    },
+    "pamap2": {
+      "role": "source_validation",
+      "clean": {
+        "accuracy": 0.7487216946676406,
+        "macro_f1": 0.7648969441233305,
+        "balanced_accuracy": 0.75183820909031,
+        "windows": 1369,
+        "confusion": [
+          [
+            305,
+            6,
+            9,
+            3,
+            5
+          ],
+          [
+            30,
+            184,
+            1,
+            3,
+            18
+          ],
+          [
+            8,
+            2,
+            139,
+            3,
+            17
+          ],
+          [
+            0,
+            0,
+            1,
+            147,
+            125
+          ],
+          [
+            0,
+            1,
+            0,
+            112,
+            250
+          ]
+        ],
+        "classes": {
+          "walking": {
+            "precision": 0.8892128279883382,
+            "recall": 0.9298780487804879,
+            "f1": 0.9090909090909091,
+            "support": 328
+          },
+          "upstairs": {
+            "precision": 0.9533678756476683,
+            "recall": 0.7796610169491526,
+            "f1": 0.8578088578088578,
+            "support": 236
+          },
+          "downstairs": {
+            "precision": 0.9266666666666666,
+            "recall": 0.8224852071005917,
+            "f1": 0.8714733542319749,
+            "support": 169
+          },
+          "sitting": {
+            "precision": 0.5485074626865671,
+            "recall": 0.5384615384615384,
+            "f1": 0.5434380776340111,
+            "support": 273
+          },
+          "standing": {
+            "precision": 0.6024096385542169,
+            "recall": 0.6887052341597796,
+            "f1": 0.6426735218508998,
+            "support": 363
+          }
+        }
+      },
+      "predicted_counts": [
+        343,
+        193,
+        150,
+        268,
+        415
+      ],
+      "subjects": {
+        "pamap2:106": {
+          "accuracy": 0.7965116279069767,
+          "macro_f1": 0.8137013287008281,
+          "balanced_accuracy": 0.807260491840059,
+          "windows": 688,
+          "confusion": [
+            [
+              136,
+              6,
+              9,
+              3,
+              2
+            ],
+            [
+              6,
+              82,
+              1,
+              3,
+              9
+            ],
+            [
+              0,
+              1,
+              73,
+              3,
+              6
+            ],
+            [
+              0,
+              0,
+              1,
+              144,
+              34
+            ],
+            [
+              0,
+              1,
+              0,
+              55,
+              113
+            ]
+          ],
+          "classes": {
+            "walking": {
+              "precision": 0.9577464788732394,
+              "recall": 0.8717948717948718,
+              "f1": 0.912751677852349,
+              "support": 156
+            },
+            "upstairs": {
+              "precision": 0.9111111111111111,
+              "recall": 0.8118811881188119,
+              "f1": 0.8586387434554974,
+              "support": 101
+            },
+            "downstairs": {
+              "precision": 0.8690476190476191,
+              "recall": 0.8795180722891566,
+              "f1": 0.874251497005988,
+              "support": 83
+            },
+            "sitting": {
+              "precision": 0.6923076923076923,
+              "recall": 0.8044692737430168,
+              "f1": 0.7441860465116279,
+              "support": 179
+            },
+            "standing": {
+              "precision": 0.6890243902439024,
+              "recall": 0.6686390532544378,
+              "f1": 0.6786786786786787,
+              "support": 169
+            }
+          }
+        },
+        "pamap2:107": {
+          "accuracy": 0.7004405286343612,
+          "macro_f1": 0.6572843011306537,
+          "balanced_accuracy": 0.6487312032365773,
+          "windows": 681,
+          "confusion": [
+            [
+              169,
+              0,
+              0,
+              0,
+              3
+            ],
+            [
+              24,
+              102,
+              0,
+              0,
+              9
+            ],
+            [
+              8,
+              1,
+              66,
+              0,
+              11
+            ],
+            [
+              0,
+              0,
+              0,
+              3,
+              91
+            ],
+            [
+              0,
+              0,
+              0,
+              57,
+              137
+            ]
+          ],
+          "classes": {
+            "walking": {
+              "precision": 0.8407960199004975,
+              "recall": 0.9825581395348837,
+              "f1": 0.9061662198391421,
+              "support": 172
+            },
+            "upstairs": {
+              "precision": 0.9902912621359223,
+              "recall": 0.7555555555555555,
+              "f1": 0.8571428571428571,
+              "support": 135
+            },
+            "downstairs": {
+              "precision": 1.0,
+              "recall": 0.7674418604651163,
+              "f1": 0.868421052631579,
+              "support": 86
+            },
+            "sitting": {
+              "precision": 0.05,
+              "recall": 0.031914893617021274,
+              "f1": 0.03896103896103896,
+              "support": 94
+            },
+            "standing": {
+              "precision": 0.545816733067729,
+              "recall": 0.7061855670103093,
+              "f1": 0.6157303370786517,
+              "support": 194
+            }
+          }
+        }
+      },
+      "stress": {
+        "identity": {
+          "accuracy": 0.7487216946676406,
+          "macro_f1": 0.7648969441233305,
+          "balanced_accuracy": 0.75183820909031,
+          "windows": 1369,
+          "confusion": [
+            [
+              305,
+              6,
+              9,
+              3,
+              5
+            ],
+            [
+              30,
+              184,
+              1,
+              3,
+              18
+            ],
+            [
+              8,
+              2,
+              139,
+              3,
+              17
+            ],
+            [
+              0,
+              0,
+              1,
+              147,
+              125
+            ],
+            [
+              0,
+              1,
+              0,
+              112,
+              250
+            ]
+          ],
+          "classes": {
+            "walking": {
+              "precision": 0.8892128279883382,
+              "recall": 0.9298780487804879,
+              "f1": 0.9090909090909091,
+              "support": 328
+            },
+            "upstairs": {
+              "precision": 0.9533678756476683,
+              "recall": 0.7796610169491526,
+              "f1": 0.8578088578088578,
+              "support": 236
+            },
+            "downstairs": {
+              "precision": 0.9266666666666666,
+              "recall": 0.8224852071005917,
+              "f1": 0.8714733542319749,
+              "support": 169
+            },
+            "sitting": {
+              "precision": 0.5485074626865671,
+              "recall": 0.5384615384615384,
+              "f1": 0.5434380776340111,
+              "support": 273
+            },
+            "standing": {
+              "precision": 0.6024096385542169,
+              "recall": 0.6887052341597796,
+              "f1": 0.6426735218508998,
+              "support": 363
+            }
+          },
+          "prediction_agreement_with_clean": 1.0
+        },
+        "z90": {
+          "accuracy": 0.20160701241782322,
+          "macro_f1": 0.07574858509376231,
+          "balanced_accuracy": 0.2028783472069,
+          "windows": 1369,
+          "confusion": [
+            [
+              0,
+              0,
+              0,
+              328,
+              0
+            ],
+            [
+              8,
+              2,
+              0,
+              226,
+              0
+            ],
+            [
+              69,
+              4,
+              1,
+              95,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              273,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              363,
+              0
+            ]
+          ],
+          "classes": {
+            "walking": {
+              "precision": 0.0,
+              "recall": 0.0,
+              "f1": 0.0,
+              "support": 328
+            },
+            "upstairs": {
+              "precision": 0.3333333333333333,
+              "recall": 0.00847457627118644,
+              "f1": 0.01652892561983471,
+              "support": 236
+            },
+            "downstairs": {
+              "precision": 1.0,
+              "recall": 0.005917159763313609,
+              "f1": 0.011764705882352941,
+              "support": 169
+            },
+            "sitting": {
+              "precision": 0.21245136186770427,
+              "recall": 1.0,
+              "f1": 0.3504492939666239,
+              "support": 273
+            },
+            "standing": {
+              "precision": 0.0,
+              "recall": 0.0,
+              "f1": 0.0,
+              "support": 363
+            }
+          },
+          "prediction_agreement_with_clean": 0.1964937910883857
+        },
+        "x90": {
+          "accuracy": 0.252008765522279,
+          "macro_f1": 0.1625042141661178,
+          "balanced_accuracy": 0.2683248115236858,
+          "windows": 1369,
+          "confusion": [
+            [
+              31,
+              0,
+              17,
+              280,
+              0
+            ],
+            [
+              55,
+              0,
+              66,
+              115,
+              0
+            ],
+            [
+              35,
+              4,
+              43,
+              87,
+              0
+            ],
+            [
+              0,
+              0,
+              2,
+              271,
+              0
+            ],
+            [
+              0,
+              0,
+              8,
+              355,
+              0
+            ]
+          ],
+          "classes": {
+            "walking": {
+              "precision": 0.256198347107438,
+              "recall": 0.09451219512195122,
+              "f1": 0.13808463251670378,
+              "support": 328
+            },
+            "upstairs": {
+              "precision": 0.0,
+              "recall": 0.0,
+              "f1": 0.0,
+              "support": 236
+            },
+            "downstairs": {
+              "precision": 0.3161764705882353,
+              "recall": 0.25443786982248523,
+              "f1": 0.2819672131147541,
+              "support": 169
+            },
+            "sitting": {
+              "precision": 0.24458483754512636,
+              "recall": 0.9926739926739927,
+              "f1": 0.3924692251991311,
+              "support": 273
+            },
+            "standing": {
+              "precision": 0.0,
+              "recall": 0.0,
+              "f1": 0.0,
+              "support": 363
+            }
+          },
+          "prediction_agreement_with_clean": 0.24543462381300218
+        },
+        "cycle_xyz": {
+          "accuracy": 0.12198685171658144,
+          "macro_f1": 0.04348958333333333,
+          "balanced_accuracy": 0.19763313609467456,
+          "windows": 1369,
+          "confusion": [
+            [
+              0,
+              0,
+              328,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              236,
+              0,
+              0
+            ],
+            [
+              0,
+              1,
+              167,
+              1,
+              0
+            ],
+            [
+              0,
+              0,
+              273,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              363,
+              0,
+              0
+            ]
+          ],
+          "classes": {
+            "walking": {
+              "precision": 0.0,
+              "recall": 0.0,
+              "f1": 0.0,
+              "support": 328
+            },
+            "upstairs": {
+              "precision": 0.0,
+              "recall": 0.0,
+              "f1": 0.0,
+              "support": 236
+            },
+            "downstairs": {
+              "precision": 0.12216532553035844,
+              "recall": 0.9881656804733728,
+              "f1": 0.21744791666666666,
+              "support": 169
+            },
+            "sitting": {
+              "precision": 0.0,
+              "recall": 0.0,
+              "f1": 0.0,
+              "support": 273
+            },
+            "standing": {
+              "precision": 0.0,
+              "recall": 0.0,
+              "f1": 0.0,
+              "support": 363
+            }
+          },
+          "prediction_agreement_with_clean": 0.11029948867786706
+        },
+        "flip_xy": {
+          "accuracy": 0.27465303140978814,
+          "macro_f1": 0.19202043473606514,
+          "balanced_accuracy": 0.296032064415376,
+          "windows": 1369,
+          "confusion": [
+            [
+              0,
+              175,
+              0,
+              153,
+              0
+            ],
+            [
+              0,
+              81,
+              1,
+              154,
+              0
+            ],
+            [
+              0,
+              86,
+              25,
+              58,
+              0
+            ],
+            [
+              0,
+              3,
+              0,
+              270,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              363,
+              0
+            ]
+          ],
+          "classes": {
+            "walking": {
+              "precision": 0.0,
+              "recall": 0.0,
+              "f1": 0.0,
+              "support": 328
+            },
+            "upstairs": {
+              "precision": 0.23478260869565218,
+              "recall": 0.3432203389830508,
+              "f1": 0.27882960413080893,
+              "support": 236
+            },
+            "downstairs": {
+              "precision": 0.9615384615384616,
+              "recall": 0.14792899408284024,
+              "f1": 0.2564102564102564,
+              "support": 169
+            },
+            "sitting": {
+              "precision": 0.27054108216432865,
+              "recall": 0.989010989010989,
+              "f1": 0.42486231313926043,
+              "support": 273
+            },
+            "standing": {
+              "precision": 0.0,
+              "recall": 0.0,
+              "f1": 0.0,
+              "support": 363
+            }
+          },
+          "prediction_agreement_with_clean": 0.26296566837107377
+        }
+      },
+      "fusion_ablation": {},
+      "batch_transform_inference_us_per_window": 13.517165814466514
+    }
+  },
+  "checkpoint": {
+    "path": ".tools/v3/runs/formal-v1/pam_only/b0_sdmix/27/best.pt",
+    "bytes": 114469,
+    "sha256": "6c061634fe52bd3a53f67f26c5cfdc78e8b6a905f6e7fdc3173f37433c8c05df"
+  },
+  "resource": {
+    "device": "cpu",
+    "threads": 2,
+    "parameters": 26053,
+    "training_seconds": 7.418266099999528,
+    "checkpoint_bytes": 114469
+  }
+}
