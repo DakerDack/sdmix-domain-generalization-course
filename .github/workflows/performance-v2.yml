@@ -1,0 +1,57 @@
+name: Performance V2 source-only regression
+on:
+  push:
+    branches: [research/performance-v2]
+  pull_request:
+    paths:
+      - 'src/performance_v2/**'
+      - 'configs/performance_v2/**'
+      - 'tests/performance_v2/**'
+      - 'docs/performance_v2/**'
+      - '.github/workflows/performance-v2.yml'
+permissions:
+  contents: read
+jobs:
+  synthetic-regression:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    env:
+      COVERAGE_FILE: .tools/performance-v2-ci/.coverage
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13.7'
+      - name: Fixed CPU environment
+        run: |
+          set -euo pipefail
+          mkdir -p .tools/performance-v2-ci
+          python -m pip install --index-url https://download.pytorch.org/whl/cpu torch==2.8.0
+          python -m pip install --index-url https://pypi.org/simple -r configs/models/requirements-b.txt
+          python -m pip check > .tools/performance-v2-ci/pip-check.txt
+          python -m pip freeze > .tools/performance-v2-ci/environment.lock.txt
+          lscpu > .tools/performance-v2-ci/cpu.txt
+      - name: Frozen baseline and G0 G1 G2 G3 synthetic regression
+        run: |
+          set -euo pipefail
+          git diff --exit-code 32dfdc5681afb59091f206190c1c675c9aa7b54d -- src/data src/algorithms src/models src/training src/baselines configs/data configs/experiments configs/protocol.v1.json artifacts/results artifacts/pilot artifacts/baselines artifacts/data_manifest docs/g2_acceptance.md docs/handoff_A.md docs/handoff_B.md docs/handoff_C.md docs/results_report.md
+          python scripts/validate_scaffold.py > .tools/performance-v2-ci/scaffold.txt
+          python -m unittest discover -s tests -p test_g0.py -v > .tools/performance-v2-ci/g0.txt 2>&1
+          python -m unittest discover -s tests/data -p 'test_*.py' -v > .tools/performance-v2-ci/g1.txt 2>&1
+          python -m unittest discover -s tests/algorithms -p 'test_*.py' -v > .tools/performance-v2-ci/g2.txt 2>&1
+          python -m unittest discover -s tests/analysis -p 'test_*.py' -v > .tools/performance-v2-ci/g3.txt 2>&1
+      - name: Five-class physics isolation training and release gates on synthetic arrays
+        run: |
+          set -euo pipefail
+          python -m coverage run --source=src.performance_v2 -m unittest discover -s tests/performance_v2 -p 'test_*.py' -v > .tools/performance-v2-ci/v2.txt 2>&1
+          python -m coverage report --fail-under=80 -m > .tools/performance-v2-ci/coverage.txt
+      - name: Preserve small regression logs on success and failure
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: performance-v2-static-${{ github.run_id }}
+          path: .tools/performance-v2-ci/*.txt
+          retention-days: 90
