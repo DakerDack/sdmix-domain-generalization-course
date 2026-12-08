@@ -29,6 +29,9 @@ class TemporalTests(unittest.TestCase):
         self.assertEqual(source(a), source(b))
         self.assertEqual(len({r[0] for r in a}), 5)
         self.assertEqual(len({r[0] for r in b}), 4)
+        reordered = [(i, *row[1:]) for i, row in zip([0, 3, 2, 1, 4], a)]
+        self.assertEqual(source(a), source(reordered))
+        self.assertTrue(any(reordered[i][0] < reordered[i - 1][0] for i in range(1, 5)))
 
     def test_foreign_device_interleaving_does_not_create_same_key_reversal(self):
         a = [(0, 1000, 0, 'a', 'nexus4_1', 'sit'), (1, 1010, 10000000, 'a', 'nexus4_1', 'sit')]
@@ -97,6 +100,28 @@ class TemporalTests(unittest.TestCase):
                 self.assertEqual(len(failure['failures']), 1)
             finally:
                 os.chdir(previous)
+
+    def test_archived_temporal_cells_preserve_h0_and_do_not_claim_reconstruction(self):
+        root = Path('artifacts/performance_recovery/hhar_temporal_v1')
+        old_root = Path('artifacts/performance_recovery/hhar_qualification_v1')
+        for name in ['Phones_accelerometer', 'Phones_gyroscope']:
+            report = json.loads((root / (name + '.json')).read_text(encoding='utf8'))
+            old = json.loads((old_root / (name + '_coverage.json')).read_text(encoding='utf8'))
+            self.assertEqual(len(report['cells']), 216)
+            for actual, expected in zip(report['cells'], old['cells']):
+                self.assertEqual({key: actual[key] for key in expected}, expected)
+                self.assertEqual(actual['reconstructed_status'], 'NOT_EVALUABLE')
+                self.assertIsNone(actual['reconstructed_pass'])
+                self.assertIsNone(actual['certified_window_capacity'])
+            self.assertEqual(report['missing_instance_cells'], old['missing_instance_cells'])
+            for model, stats in report['by_model'].items():
+                self.assertEqual(stats['creation_negative_and_index_nonpositive'] + stats['creation_negative_and_index_increasing'],
+                                 stats['creation_negative_boundary'])
+        cfg = json.loads(Path('configs/performance_recovery/hhar_temporal_v1/candidate_decision.json').read_text(encoding='utf8'))
+        self.assertIsNone(cfg['candidate'])
+        self.assertFalse(cfg['transform_applied'])
+        for name, expected in cfg['investigation_result_sha256'].items():
+            self.assertEqual(hashlib.sha256((root / name).read_bytes()).hexdigest(), expected)
 
 
 if __name__ == '__main__':
