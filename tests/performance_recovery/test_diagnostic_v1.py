@@ -1,9 +1,14 @@
 import unittest
+import json
+import hashlib
+import tempfile
+from pathlib import Path
 import numpy as np
 from src.performance_recovery.diagnostic_v1.protocol import config
 from src.performance_recovery.diagnostic_v1.data import select, partitions, joint_windows
 from src.performance_recovery.diagnostic_v1.probes import features
 from src.performance_recovery.diagnostic_v1.train import normalizer
+from src.performance_recovery.diagnostic_v1.summarize import summarize, load_probes
 
 
 class DiagnosticTests(unittest.TestCase):
@@ -40,6 +45,39 @@ class DiagnosticTests(unittest.TestCase):
     def test_fixed_small_budget_and_conditional_stop(self):
         cfg=config();self.assertEqual(cfg['D1']['full_runs'],48);self.assertEqual(cfg['D2']['PAM_fits']+cfg['D2']['UCI_fits'],72)
         self.assertEqual(cfg['D3']['max_candidates'],1)
+
+    def test_actual_diagnostic_pairing_budget_selection_and_manifest(self):
+        root=Path('artifacts/performance_recovery/diagnostic_v1');norms={};budgets={};rows={}
+        for line in (root/'evidence.sha256').read_text().splitlines():
+            expected,name=line.split('  ',1);p=root/name
+            self.assertEqual(hashlib.sha256(p.read_bytes()).hexdigest(),expected)
+            self.assertLess(p.stat().st_size,1024*1024)
+        files=list((root/'formal').rglob('result.json'));self.assertEqual(len(files),48)
+        for p in files:
+            r=json.loads(p.read_text());h=json.loads((p.parent/'history.json').read_text());self.assertEqual(len(h),20)
+            self.assertEqual(r['best']['epoch'],max(h,key=lambda x:x['selection'])['epoch'])
+            f=r['fold']['fold'];norm=json.dumps(r['normalization'],sort_keys=True)
+            self.assertEqual(norms.setdefault(f,norm),norm)
+            for k,v in r['rows'].items():self.assertEqual(rows.setdefault((f,k),v),v)
+            self.assertEqual(budgets.setdefault(f,r['resource']['total_updates']),r['resource']['total_updates'])
+            self.assertFalse(set(r['normalization']['people'])&set(r['fold']['outer']+r['fold']['validation']))
+
+    def test_summary_and_inner_only_candidate_refusal_recompute(self):
+        root=Path('artifacts/performance_recovery/diagnostic_v1')
+        with tempfile.TemporaryDirectory() as directory:
+            fresh=summarize(root/'formal',root/'probes.json',Path(directory)/'summary.json')
+        old=json.loads((root/'summary.json').read_text())
+        self.assertEqual(fresh,old)
+        self.assertFalse(fresh['D3_allowed']);self.assertEqual(fresh['D3_candidate_runs'],0)
+        probes=load_probes(root/'probes.json')
+        self.assertEqual(len(probes['PAM'])+len(probes['UCI']),72)
+        self.assertTrue(all(r['convergence']=='PASS' for r in probes['PAM']+probes['UCI']))
+        for source,target in [('chest','wrist'),('wrist','chest')]:
+            selected=[r for r in probes['PAM'] if r['features']=='joint' and r['source']==source]
+            binary=[v for r in selected if r['binary_diagnostic'] for v in r['partitions']['validation'][target]['by_subject'].values()]
+            ba=float(np.mean([v['balanced_accuracy'] for v in binary]))
+            self.assertEqual(ba,probes['D3_inner_gate'][source+'_'+target]['binary_BA'])
+            self.assertLess(ba,.65)
 
 
 if __name__=='__main__':unittest.main()
