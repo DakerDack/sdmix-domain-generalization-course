@@ -12,6 +12,22 @@ from src.performance_recovery.diagnostic_v1.summarize import summarize, load_pro
 
 
 class DiagnosticTests(unittest.TestCase):
+    def assert_portable_summary(self,actual,expected):
+        if isinstance(expected,dict):
+            self.assertEqual(set(actual),set(expected))
+            for k in expected:self.assert_portable_summary(actual[k],expected[k])
+        elif isinstance(expected,list):
+            self.assertEqual(len(actual),len(expected))
+            for a,b in zip(actual,expected):self.assert_portable_summary(a,b)
+        elif isinstance(expected,float):
+            self.assertAlmostEqual(actual,expected,delta=1e-12)
+        else:self.assertEqual(actual,expected)
+
+    def test_summary_float_tolerance_keeps_gate_and_material_error_strict(self):
+        self.assert_portable_summary({'score':.3+1e-16,'allowed':False},{'score':.3,'allowed':False})
+        with self.assertRaises(AssertionError):self.assert_portable_summary({'score':.3+1e-8},{'score':.3})
+        with self.assertRaises(AssertionError):self.assert_portable_summary({'allowed':True},{'allowed':False})
+
     def test_feature_controls_distinguish_orientation_from_motion(self):
         x=np.zeros((2,3,64));x[0,0]=9.80665;x[1,1]=9.80665
         self.assertFalse(np.array_equal(features(x,'dc')[0],features(x,'dc')[1]))
@@ -67,7 +83,9 @@ class DiagnosticTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory:
             fresh=summarize(root/'formal',root/'probes.json',Path(directory)/'summary.json')
         old=json.loads((root/'summary.json').read_text())
-        self.assertEqual(fresh,old)
+        # OS directory traversal/reduction order can change the last float bit.
+        # File SHA, metadata, counts and all gate booleans remain exact checks.
+        self.assert_portable_summary(fresh,old)
         self.assertFalse(fresh['D3_allowed']);self.assertEqual(fresh['D3_candidate_runs'],0)
         probes=load_probes(root/'probes.json')
         self.assertEqual(len(probes['PAM'])+len(probes['UCI']),72)
