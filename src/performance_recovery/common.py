@@ -3,6 +3,8 @@ import hashlib
 import json
 from pathlib import Path
 import subprocess
+import platform
+from importlib.metadata import version
 
 PLAN = Path('configs/performance_recovery/plan.v1.json')
 PLAN_SHA = '36ecf2203f0dd4c5f60cf5acb314ada38acc829588b47e4eb552ff230b4bc27c'
@@ -30,6 +32,8 @@ def provenance():
     paths = sorted(p for p in Path('src').rglob('*.py'))
     return {'commit':subprocess.check_output(['git','rev-parse','HEAD'],text=True).strip(),
             'plan_sha256':sha(PLAN), 'code_sha256':{p.as_posix():sha(p) for p in paths},
+            'environment':{name:version(name) for name in ('torch','numpy','scipy','pandas','scikit-learn')},
+            'python':platform.python_version(),'platform':platform.platform(),
             'holdout':'HOLDOUT_NOT_OPENED'}
 
 
