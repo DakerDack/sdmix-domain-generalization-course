@@ -1,0 +1,58 @@
+name: Performance V3 source-only regression
+on:
+  push:
+    branches: [research/performance-v3]
+  pull_request:
+    paths:
+      - 'src/performance_v3/**'
+      - 'configs/performance_v3/**'
+      - 'tests/performance_v3/**'
+      - 'docs/performance_v3/**'
+      - '.github/workflows/performance-v3.yml'
+permissions:
+  contents: read
+jobs:
+  synthetic-regression:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    env:
+      COVERAGE_FILE: .tools/v3-ci/.coverage
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13.7'
+      - name: Fixed CPU environment
+        run: |
+          set -euo pipefail
+          mkdir -p .tools/v3-ci
+          python -m pip install --index-url https://download.pytorch.org/whl/cpu torch==2.8.0
+          python -m pip install --index-url https://pypi.org/simple -r configs/models/requirements-b.txt
+          python -m pip freeze > .tools/v3-ci/environment.lock.txt
+          python -m pip check > .tools/v3-ci/pip-check.txt
+          lscpu > .tools/v3-ci/cpu.txt
+      - name: Frozen G1 G2 G3 V2 and regression
+        run: |
+          set -euo pipefail
+          git diff --exit-code a7c8d1852996edac4c442e803f720256f521731c -- src/data src/models src/algorithms src/training src/baselines configs/data configs/experiments configs/protocol.v1.json src/performance_v2 configs/performance_v2 docs/performance_v2 tests/performance_v2 artifacts/performance_v2 artifacts/results artifacts/pilot artifacts/data_manifest artifacts/baselines docs/g2_acceptance.md docs/handoff_C.md docs/results_report.md
+          python scripts/validate_scaffold.py > .tools/v3-ci/scaffold.txt
+          python -m unittest discover -s tests -p test_g0.py -v > .tools/v3-ci/g0.txt 2>&1
+          python -m unittest discover -s tests/data -p 'test_*.py' -v > .tools/v3-ci/g1.txt 2>&1
+          python -m unittest discover -s tests/algorithms -p 'test_*.py' -v > .tools/v3-ci/g2.txt 2>&1
+          python -m unittest discover -s tests/analysis -p 'test_*.py' -v > .tools/v3-ci/g3.txt 2>&1
+          python -m unittest discover -s tests/performance_v2 -p 'test_*.py' -v > .tools/v3-ci/v2.txt 2>&1
+      - name: V3 physics dual-branch isolation and automatic gates (generated vectors only)
+        run: |
+          set -euo pipefail
+          python -m coverage run --source=src.performance_v3 -m unittest discover -s tests/performance_v3 -p 'test_*.py' -v > .tools/v3-ci/v3.txt 2>&1
+          python -m coverage report --fail-under=80 -m > .tools/v3-ci/coverage.txt
+      - name: Retain small CI evidence even on failure
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: performance-v3-static-${{ github.run_id }}
+          path: .tools/v3-ci/*.txt
+          retention-days: 90
