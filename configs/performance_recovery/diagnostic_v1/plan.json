@@ -1,0 +1,189 @@
+{
+  "version": "recovery-diagnostic-v1",
+  "base_commit": "8b00e9fb5b9e573972ff0d5c1fd1c2e185a361ff",
+  "review_comment": 7515374756,
+  "review_url": "https://github.com/DakerDack/sdmix-domain-generalization-course/pull/8#issuecomment-7515374756",
+  "status": "PREREGISTERED_DIAGNOSTIC_ONLY",
+  "USC_HAD": "HOLDOUT_NOT_OPENED",
+  "data": {
+    "dataset": "pamap2 Protocol",
+    "people": [
+      101,
+      102,
+      103,
+      104,
+      105,
+      106,
+      107,
+      108
+    ],
+    "source_positions": [
+      "chest",
+      "wrist"
+    ],
+    "evaluation_positions": [
+      "chest",
+      "wrist",
+      "ankle"
+    ],
+    "folds": [
+      {
+        "fold": 0,
+        "train": [
+          105,
+          106,
+          107,
+          108
+        ],
+        "validation": [
+          103,
+          104
+        ],
+        "outer": [
+          101,
+          102
+        ]
+      },
+      {
+        "fold": 1,
+        "train": [
+          105,
+          106,
+          107,
+          108
+        ],
+        "validation": [
+          101,
+          102
+        ],
+        "outer": [
+          103,
+          104
+        ]
+      },
+      {
+        "fold": 2,
+        "train": [
+          103,
+          104,
+          107,
+          108
+        ],
+        "validation": [
+          101,
+          102
+        ],
+        "outer": [
+          105,
+          106
+        ]
+      },
+      {
+        "fold": 3,
+        "train": [
+          103,
+          104,
+          105,
+          106
+        ],
+        "validation": [
+          101,
+          102
+        ],
+        "outer": [
+          107,
+          108
+        ]
+      }
+    ],
+    "sampling_hz": 25,
+    "window": 64,
+    "units": "m/s^2",
+    "labels": [
+      "walking",
+      "upstairs",
+      "downstairs",
+      "sitting",
+      "standing",
+      "lying"
+    ],
+    "paired_support": "rebuild using joint finite mask over all9acceleration columns; G1 pam_windows unchanged at each position; raw start/stop/filter support identical across3positions; no interpolation over NaN",
+    "selection": "within each person/class take chronological nonoverlap windows (raw_start>=previous_stop), then deterministic evenly spaced subset with cap train32/validation16/outer32, indices shared acrosspositions; no feature-dependent selection",
+    "raw_archive_sha256": "76b3580bd5a804121f507717cb498c66a312ef5c774f4a78ac470e6558add352"
+  },
+  "D1": {
+    "factorial": "2train positions chest/wrist x2eval positions chest/wrist; each same checkpoint additionally ankle diagnostic. ALL eval people unseen in train/validation regardless ofposition",
+    "methods": [
+      "erm",
+      "sdmix"
+    ],
+    "seeds": [
+      7,
+      17,
+      27
+    ],
+    "full_runs": 48,
+    "epochs": 20,
+    "batch": 128,
+    "lr": 0.001,
+    "wd": 0.0005,
+    "bottleneck": 64,
+    "parameters": 26118,
+    "alpha": 0.2,
+    "gamma": 1.0,
+    "top_k": 2,
+    "threads": 2,
+    "device": "cpu",
+    "normalization": "Cfloat32; common normalization per fold fitted on BOTH paired source-training chest/wrist only, float64 mean/std, identical for both trainposition rows. Explicit matched diagnostic, not pure single-location deployment. No validation/outer fitting.",
+    "selection": "same-position source-validation subjectequal6classMacroF1 earliest best",
+    "pairing": "same seed/init/anchororder/lambda/numberupdates forbothtraininglocations; SDMix same person-domain partnerindices",
+    "smokes": 2,
+    "smoke": "chest fold0 seed7 eachmethod1epoch",
+    "causal_scope": "controlled substitution of sensor data at matched recorded supports, cannot separate all body mechanics/calibration/acquisition mediators; no population causal proof"
+  },
+  "D2": {
+    "features": [
+      "dc",
+      "dynamic",
+      "joint",
+      "magnitude_control"
+    ],
+    "feature_spec": {
+      "dc": "3axis window mean /9.80665",
+      "dynamic": "3axis standard deviation /g and meanabs adjacent difference *25/g, sixvalues",
+      "joint": "dc+dynamic9",
+      "magnitude_control": "mean norm/g, RMS centerednorm/g, mean normfirstdifference*25/g, threevalues"
+    },
+    "probe": "StandardScaler fit onsource training only; LogisticRegression C1 solverlbfgs max_iter2000 class_weightbalanced random_state7, no search",
+    "tasks": [
+      "six_class",
+      "sitting_standing_only_diagnostic"
+    ],
+    "PAM_fits": 64,
+    "UCI_fits": 8,
+    "UCI": "frozen sourcecache official21train/9validation; fourfeatureviews x2tasks; no crosspositionfiction",
+    "eval": "same48D1groupcohorts andpairedwindows; record train fit and same/crossposition inner andouter; ALLsixclass results kept",
+    "physics": "eachperson/class/position DC centroid vector+direction angle, DCwithinclass dispersion, mean magnitude,dynamic energy, sitting-standing meanangle/gap/stdpooled; matched across-position sameperson sameactivity difference, conditional confusion/perpersonheterogeneity",
+    "gate_for_D3": "use ONLY cross-position INNER validation of joint probe: eachdirection binarybalancedaccuracy>=.65 AND sixclasssubjectmeanMacroF1>=.40 AND sitting/standingrecall>=.30; average fixed4folds. No outer results to choosecandidate."
+  },
+  "D3": {
+    "conditional": true,
+    "max_candidates": 1,
+    "max_full_runs": 12,
+    "requires_separate_frozen_config_before_any_candidate_training": true,
+    "rule": "if D2gatefails: doNOTimplement candidate, report informationgap andnextmeasurement/sourceprotocolconditions; ifpasses chooseone new physicallymotivatedrepresentation orsourceobjective, freeze mechanism+exactmatchedERM/SDMixcontrols beforecode/training",
+    "excluded": [
+      "repeatingR2rotationinvariants",
+      "simpledualbranch",
+      "positionbalancedsampling",
+      "USCqueries"
+    ]
+  },
+  "statistics": {
+    "unit": "subject firstseedaverage, samepersonmatchedtrain/evalcells,8outerpeople",
+    "bootstrap": "paired8people10000resamples seed20261209, conditionalfixedmodels andfolds, no multiplicity correction; not window/sample independence",
+    "primary": "sixclasssubjectequalMacroF1 and same-minuscrosslocation contrast (average diagonals minusoffdiagonals). Perdirection/eachclass recallF1BAAccuracyCM reported. Binarydiagnosis neverreplaces sixclasses",
+    "decision": "diagnostic effect not a performanceapproval; no fundamental impossibilityclaim fromfailure oflinearprobe"
+  },
+  "stopping": "72fixedlogisticfits +48fixedCNNfits +2oneepochsmokes, atmostoneconditional12fitcandidate. No other seeds/hyperparams/architectures, earlystoponlyactualinvaliddata/nonfinite. No retries forlowperformance, preserveengineering failures thenboundedfix. NoG4/USC/merge."
+}
