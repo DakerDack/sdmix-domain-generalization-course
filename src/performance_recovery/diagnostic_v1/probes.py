@@ -71,7 +71,7 @@ def run():
         gate[source+'_'+target]={'binary_BA':b,'six_class_F1':f,'recall':recall,'PASS':b>=.65 and f>=.4 and min(recall.values())>=.3}
     result={'status':'PASS','fits':len(rows)+len(ucirows),'provenance':pr,'PAM':rows,'UCI':ucirows,'D3_inner_gate':gate,'D3_allowed':all(v['PASS'] for v in gate.values()),
             'note':'Fixed diagnostic probes; no inference of fundamental information absence; no outer metrics choose a candidate'}
-    write(PUBLIC/'probes.json',result);print('PROBES',len(rows)+len(ucirows),'D3_GATE',gate,flush=True)
+    write(ROOT/'probes.json',result);print('PROBES',len(rows)+len(ucirows),'D3_GATE',gate,flush=True)
 
 
 if __name__=='__main__':run()

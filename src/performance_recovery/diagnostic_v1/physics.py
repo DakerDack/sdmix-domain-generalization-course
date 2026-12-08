@@ -1,7 +1,7 @@
 """Descriptive physical separability; never claims a calibrated gravity reference."""
 import numpy as np
 from .data import load, select
-from .protocol import PUBLIC, proof
+from .protocol import ROOT, proof
 from .probes import features
 from src.performance_recovery.common import write
 from src.performance_recovery.data import load as legacy_load
@@ -45,7 +45,7 @@ def run():
                     'mean_dc_direction_angle_degrees':float(np.mean([v for v in angles if v is not None])),
                     'mean_dc_difference_m_s2':float(np.linalg.norm(da-db,axis=1).mean())})
     legacy=legacy_load('uci_har');uci={'waist':legacy['X'],'y':legacy['y'],'subject':legacy['subject']}
-    write(PUBLIC/'physics.json',{'status':'PASS','provenance':pr,'PAM':rows,'PAM_matched_positions':pairs,'UCI':describe(uci,['waist'],range(1,31)),
+    write(ROOT/'physics.json',{'status':'PASS','provenance':pr,'PAM':rows,'PAM_matched_positions':pairs,'UCI':describe(uci,['waist'],range(1,31)),
          'scope':'descriptive source-only signal summaries, window-mean DC is not true measured gravity; local-frame separability is not transferable anatomical posture; no impossibility proof'})
     print('PHYSICS PASS',len(rows),len(pairs),flush=True)
 
