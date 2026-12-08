@@ -1,6 +1,10 @@
-# Performance V2：P2 独立评测预注册合同（待源开发结果封存）
+# Performance V2：P2 独立评测预注册合同（失败封存，待审核）
 
-**HOLDOUT_NOT_OPENED / NOT RUN。五类 V2 是 post-G3 exploratory development；不能与六类 V1 直接相减。** 本文登记未来一次性独立确认条件，不授权获取 USC-HAD 真实数据。所有源开发完成后补入候选、权重指纹与是否具备冻结条件；若事前规则失败，合同不能批准执行。
+**DEVELOPMENT_FAILED / P2_NOT_APPROVABLE / HOLDOUT_NOT_OPENED。五类 V2 是 post-G3 exploratory development；不能与六类 V1 直接相减。** 本文封存本轮源开发和未来一次性独立确认条件，不授权获取 USC-HAD 真实数据。81项固定源开发全部真实执行，三个创新候选均未通过事前资格条件，**没有选定创新方法，不能批准独立评测**。
+
+机器合同：[final.candidate.json](../../configs/performance_v2/final.candidate.json)，SHA256 `67578df45418b188f99d6d40ffc55a71c20bedaff181a4075989e8bcf4630165`；固定科学提交 `e3b68fbbf42fa52838dec23f2cc0c7523011b3da`。根 `status=FROZEN_FOR_REVIEW`、`gate=P2_REVIEW_PENDING`、`development_qualified=false`、`selected_candidate=null`、`target_license=UNKNOWN`。只绑定已完成的4基线×3种子pooled checkpoint指纹以保存证据，不是获准执行的评测矩阵。完整 [开发结果](results.md) 和 [事前逐项判定](../../artifacts/performance_v2/dev/summary_v1/summary.json) 一并交审。
+
+R1双向平均开发收益为−3.92pp；R2/R3虽分别为+35.75/+31.71pp，但出现standing/sitting极低召回及pooled源验证超限退化。按登记停止规则，冻结失败，无追加调参、换种子或USC试探。后文是已登记的隔离/统计边界，**不是本轮P3启动许可**；若未来提出新研究，须另立版本并先审核，不能把本失败合同直接改成通过。
 
 ## 问题、语义与数据边界
 
@@ -49,3 +53,24 @@ python -m src.performance_v2.holdout --release <approved-contract> --approval <o
 预声明唯一主比较：所选创新−B0-SDMix；其余基线比较为描述。统计对象另定义为“受试者内先平均三种子F1，再对14名受试者等权求差”；以受试者为配对单位10,000次bootstrap（seed20261208）给95% percentile CI。此CI不是整体窗口Macro-F1差的CI，不包含新种子不确定性。重叠窗、trial、三个种子不作为独立受试者；只有14名受试者的外推限制必须披露。
 
 目标出现失败、无改善、塌缩、类别缺失或宽CI都保留；不能回流选型、重训、挑用户或重做“最终”评测。新一轮研究必须新版本和新的独立检验条件。目标许可、完整性、源开发稳定性或审核任一不满足则 **NOT RUN**。本任务到 P2 即停止，不修改 V1 正式结论、不做个人报告/PPT。
+
+## 当前可执行的源开发复现（不含holdout）
+
+在仓库根目录、新的干净checkout运行；本轮科学提交为`e3b68fbbf42fa52838dec23f2cc0c7523011b3da`。实际源开发使用Windows/Python3.13.3/torch2.8.0+cpu，CI使用Ubuntu24.04/Python3.13.7，科学依赖相同；完整本机依赖与CPU记录在证据目录。不同硬件重跑可能有数值差异，应保留新run，不拼接替代本轮证据。PyCharm将工作目录设为仓库根，选择安装下列依赖的解释器。
+
+```powershell
+py -3.13 -m venv .venv
+.\.venv\Scripts\Activate.ps1
+python -m pip install --index-url https://download.pytorch.org/whl/cpu torch==2.8.0
+python -m pip install --index-url https://pypi.org/simple -r configs/models/requirements-b.txt
+python -m unittest discover -s tests/performance_v2 -p 'test_*.py' -v
+python -c "from pathlib import Path; from src.data import acquire; acquire.OUTPUT=Path('.tools/v2-replay/acquisition'); acquire.acquire('uci_har'); acquire.acquire('pamap2')"
+python -m src.performance_v2.data --output .tools/v2-replay/p0.json
+python -u -m src.performance_v2.train --mode pooled --smoke --output .tools/v2-replay/smoke
+python -u -m src.performance_v2.train --mode uci_only --output .tools/v2-replay/formal/uci_only
+python -u -m src.performance_v2.train --mode pam_only --output .tools/v2-replay/formal/pam_only
+python -u -m src.performance_v2.train --mode pooled --output .tools/v2-replay/formal/pooled
+python -m src.performance_v2.summarize --runs .tools/v2-replay/formal --output .tools/v2-replay/summary
+```
+
+Linux可用`python3.13 -m venv .venv`及`source .venv/bin/activate`，其余Python模块命令相同。各命令失败应立即停下保留输出；输出目录不可复用覆盖，正式三模式必须在同一干净commit运行。单独smoke或测试日志不可当成81项完成。未来额外真实源重跑是复现，不授权用新分数改变本版候选规则。

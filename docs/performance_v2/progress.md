@@ -1,5 +1,11 @@
 # Performance V2 运行进度
 
+## 当前结论（2026-12-08）
+
+**P0完成；P1完整81项源开发完成；P2失败方案封存待审核。DEVELOPMENT_FAILED / P2_NOT_APPROVABLE / HOLDOUT_NOT_OPENED。** 没有候选满足全部事前条件，禁止解封USC；本次在P2停止，不追加调参、不做报告/PPT。完整指标与每类失败见 [results.md](results.md)，合同见 [preregistered_protocol.md](preregistered_protocol.md)；先前条目为执行历史，不代表当前仍待运行。
+
+## 执行历史
+
 - 分支基点：`32dfdc5681afb59091f206190c1c675c9aa7b54d`，父 main `818948c5ce45fca636d2cc12695978a13559e5f7`。
 - 用户授权：P0/P1 自主源域研究，P2 交付审核方案后停止。状态 **HOLDOUT_NOT_OPENED**。
 - 已完整阅读任务书、项目章程、数据/实验/验收协议、G2/C 交接与原数据/训练实现；README 历史状态落后于后续交接记录，本研究不改冻结历史文件。
@@ -16,3 +22,9 @@
 - P0 真实两库五类清单已完成：UCI train/val 5,945/2,410窗，PAM 4,371/1,369窗；源ZIP重算SHA均与G1相同，完整用户/类别/记录及数组SHA封存。
 - 固定科学实现提交 `ce3670f93e3fc953821954688a312794174a113b` 上的9候选真实pooled一轮smoke全部PASS、working_tree_dirty=false；每项约0.76–2.18秒训练/选择，指标只用于流程核对，不作候选选择。
 - P2 静态合同预案已编写；尚未填入完整三种子选择或声称冻结获批。接下来在同一干净提交执行81项固定矩阵，不在运行中变更科学配置。
+- 完整固定源开发：科学提交 `e3b68fbbf42fa52838dec23f2cc0c7523011b3da`，81/81 PASS、全部working_tree_dirty=false、所有run使用相同实现/开发配置。9个单轮smoke另存，不参与选择。三模式顺序运行总墙钟约21.44分钟。
+- B0-SDMix五类双向跨库开发F1为20.45±3.32% / 6.63±0.75%；R2为46.50±9.07% / 52.08±7.00%，R3为44.90±5.37% / 45.59±4.03%。这是已见两库探索开发，不是USC独立成绩，也不与六类V1相减。
+- R2前向standing平均召回0.092%，R3反向sitting为1.901%，均低于登记的5%；pooled每库源验证保留条件也失败。R1开发收益不稳定/负向。按事前规则selected=null，未放宽门槛、换种子或隐去负结果。
+- P2候选合同SHA256 `67578df45418b188f99d6d40ffc55a71c20bedaff181a4075989e8bcf4630165`，状态FROZEN_FOR_REVIEW/P2_REVIEW_PENDING、development_qualified=false、许可UNKNOWN。本次停止，待负责人审核失败记录与后续研究授权；不允许据此启动P3。
+- 固定科学提交PR CI [47982603806](https://github.com/DakerDack/sdmix-domain-generalization-course/actions/runs/47982603806) success，完整合成回归日志及artifact SHA已公开封存。最终交付提交的CI将在推送后独立核验。
+- 最终本地验收19项V2测试全部PASS，新增代码覆盖率84%。新增真实封存检查重算81项完整矩阵、模型权重引用、代码/配置/数据SHA、公开LF文件与本机原始CRLF文件指纹，并针对实际`final.candidate.json`验证任何目标/checkpoint读取前拒绝。
