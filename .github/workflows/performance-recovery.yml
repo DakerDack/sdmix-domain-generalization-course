@@ -1,0 +1,78 @@
+name: Performance recovery
+on:
+  push:
+    branches: [research/dg-performance-recovery]
+  pull_request:
+    paths: ['src/performance_recovery/**', 'tests/performance_recovery/**', 'configs/performance_recovery/**', 'docs/performance_recovery/**', '.github/workflows/performance-recovery.yml']
+  workflow_dispatch:
+    inputs:
+      authorization:
+        description: 'Enter DSADS_RESEARCH for the fixed public author benchmark only'
+        required: true
+        type: string
+permissions:
+  contents: read
+jobs:
+  synthetic:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with: {fetch-depth: 0}
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.13.7'}
+      - run: python -m pip install torch==2.8.0 --index-url https://download.pytorch.org/whl/cpu
+      - run: python -m pip install -r configs/models/requirements-b.txt
+      - name: Protect frozen baseline
+        run: |
+          git diff --name-only 818948c5ce45fca636d2cc12695978a13559e5f7 HEAD > /tmp/changed
+          python -c "from pathlib import Path; allowed=('src/performance_recovery/', 'tests/performance_recovery/', 'configs/performance_recovery/', 'docs/performance_recovery/', 'artifacts/performance_recovery/'); assert all(p.startswith(allowed) or p=='.github/workflows/performance-recovery.yml' for p in Path('/tmp/changed').read_text().splitlines())"
+      - run: python scripts/validate_scaffold.py
+      - run: python -m unittest discover -s tests -p test_g0.py -v
+      - run: python -m unittest discover -s tests/data -v
+      - run: python -m unittest discover -s tests/algorithms -v
+      - run: python -m unittest discover -s tests/performance_recovery -v
+  author-benchmark:
+    if: github.event_name == 'workflow_dispatch' && inputs.authorization == 'DSADS_RESEARCH' && github.ref == 'refs/heads/research/dg-performance-recovery'
+    needs: synthetic
+    timeout-minutes: 350
+    strategy:
+      fail-fast: false
+      matrix:
+        env: [0, 1, 2, 3]
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with: {fetch-depth: 0}
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.13.7'}
+      - run: python -m pip install torch==2.8.0 --index-url https://download.pytorch.org/whl/cpu
+      - run: python -m pip install -r configs/models/requirements-b.txt
+      - name: Official DSADS acquisition (never USC-HAD)
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: python -u -m src.performance_recovery.author_data 2>&1 | tee /tmp/acquisition.txt
+      - name: Fixed author smokes then full matrix
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p .tools/recovery/logs
+          for method in erm mixup sdmix; do
+            if [ '${{ matrix.env }}' = '0' ]; then
+              python -u -m src.performance_recovery.author 0 "$method" 7 --smoke --output ".tools/recovery/A_smoke/$method" 2>&1 | tee ".tools/recovery/logs/smoke-$method.txt"
+            fi
+            for seed in 7 17 27; do
+              python -u -m src.performance_recovery.author '${{ matrix.env }}' "$method" "$seed" --output ".tools/recovery/A/${{ matrix.env }}/$method/$seed" 2>&1 | tee ".tools/recovery/logs/${{ matrix.env }}-$method-$seed.txt"
+            done
+          done
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: dsads-author-env-${{ matrix.env }}
+          include-hidden-files: true
+          retention-days: 90
+          path: |
+            .tools/recovery/A/**
+            .tools/recovery/A_smoke/**
+            .tools/recovery/logs/**
+            .tools/recovery/acquisition/**
+            /tmp/acquisition.txt
