@@ -1,0 +1,107 @@
+import io
+import hashlib
+import json
+import unittest
+import os
+import tempfile
+import zipfile
+from unittest.mock import patch
+from pathlib import Path
+
+from src.performance_recovery.hhar_qualification_v1.metadata import project, summarize, split_role, allowed_member
+from src.performance_recovery.hhar_qualification_v1.audit_metadata import run
+
+CFG = json.loads(Path('configs/performance_recovery/hhar_qualification_v1/access.json').read_text(encoding='utf8'))
+HEADER = b'Index,Arrival_Time,Creation_Time,x,y,z,User,Model,Device,gt\n'
+
+
+class MetadataTests(unittest.TestCase):
+    def test_signal_columns_are_not_decoded_or_numeric(self):
+        row = b'1,1000,2000000000,DO_NOT_DECODE,\xff\xfe,NaN,a,nexus4,nexus4_1,sit\n'
+        self.assertEqual(project(row), ('1', '1000', '2000000000', 'a', 'nexus4', 'nexus4_1', 'sit'))
+        report = summarize(io.BytesIO(HEADER + row), CFG)
+        text = json.dumps(report)
+        self.assertNotIn('DO_NOT_DECODE', text)
+        self.assertNotIn('NaN', text)
+        self.assertEqual(report['rows'], 1)
+        digest = hashlib.sha256()
+        summarize(io.BytesIO(HEADER + row), CFG, digest)
+        self.assertEqual(digest.hexdigest(), hashlib.sha256(HEADER + row).hexdigest())
+
+    def test_only_exact_phone_activity_members_allowed(self):
+        self.assertTrue(allowed_member('Activity recognition exp/Phones_accelerometer.csv', CFG))
+        for name in ['Still exp/Phones_accelerometer.csv', 'Watch_accelerometer.csv', '../Phones_accelerometer.csv']:
+            self.assertFalse(allowed_member(name, CFG))
+
+    def test_malformed_rows_do_not_echo_signal_values(self):
+        secret = b'SECRET_SENSOR_VALUE'
+        for row in [b'1,2,3,' + secret + b'\n', b'1,2,3,' + secret + b',4,5,a,nexus4,nexus4_1,sit,extra\n']:
+            with self.assertRaises(ValueError) as ctx:
+                project(row)
+            self.assertNotIn('SECRET', str(ctx.exception))
+
+    def test_header_mismatch_refused(self):
+        with self.assertRaises(ValueError):
+            summarize(io.BytesIO(HEADER.replace(b'Creation_Time', b'wrong')), CFG)
+
+    def test_continuity_breaks_and_missing_metadata_preserved(self):
+        records = [(0, 1000, 0, 'sit'), (1, 1010, 10000000, 'sit'),
+                   (2, 1020, 10000000, 'sit'), (3, 1030, 20000000, 'stand'),
+                   (4, 4000, 4000000000, 'stand'), (5, 4010, 4010000000, 'null')]
+        rows = [f'{i},{arrival},{creation},x,y,z,a,nexus4,nexus4_1,{label}\n'.encode()
+                for i, arrival, creation, label in records]
+        report = summarize(io.BytesIO(HEADER + b''.join(rows)), CFG)
+        self.assertEqual(report['rows'], 6)
+        self.assertEqual(sum(s['rows'] for s in report['segments']), 6)
+        self.assertEqual(len(report['segments']), 5)
+        self.assertEqual(report['unlabelled_rows'], 1)
+
+    def test_no_user_or_model_leaks_through_other_cross_cells(self):
+        self.assertEqual(split_role('a', 'nexus4', CFG), 'train')
+        self.assertEqual(split_role('f', 's3mini', CFG), 'validation')
+        self.assertEqual(split_role('h', 'samsungold', CFG), 'test')
+        for user, model in [('h', 'nexus4'), ('a', 'samsungold'), ('f', 'nexus4'), ('a', 's3mini')]:
+            self.assertEqual(split_role(user, model, CFG), 'quarantine')
+        bad = json.loads(json.dumps(CFG))
+        bad['proposed_partition_for_metadata_feasibility_only']['test_users'].append('a')
+        with self.assertRaises(ValueError):
+            split_role('a', 'nexus4', bad)
+
+    def test_cli_exact_archive_hash_and_quarantine_with_synthetic_zip(self):
+        previous = Path.cwd()
+        with tempfile.TemporaryDirectory() as temporary:
+            try:
+                os.chdir(temporary)
+                config_file = Path('configs/performance_recovery/hhar_qualification_v1/access.json')
+                config_file.parent.mkdir(parents=True)
+                config_file.write_text(json.dumps(CFG), encoding='utf8')
+                root = Path('.tools/hhar_qualification_v1')
+                (root / 'raw').mkdir(parents=True)
+                archive_file = root / 'raw/activity.zip'
+                with zipfile.ZipFile(archive_file, 'w') as archive:
+                    archive.writestr('Phones_accelerometer.csv', HEADER + b'1,1,1,not_numeric,\xff,NEVER,a,nexus4,nexus4_1,sit\n')
+                    archive.writestr('Watch_accelerometer.csv', b'FORBIDDEN_MUST_NOT_BE_PARSED')
+                acquisition = {'activity_path': archive_file.as_posix(),
+                               'activity_sha256': hashlib.sha256(archive_file.read_bytes()).hexdigest(),
+                               'access_config_sha256': hashlib.sha256(config_file.read_bytes()).hexdigest()}
+                file = root / 'acquisition.json'
+                file.write_text(json.dumps(acquisition), encoding='utf8')
+                with patch('subprocess.check_output', side_effect=[b'', 'f' * 40 + '\n']):
+                    run('f' * 40)
+                execution = json.loads((root / 'metadata/execution.json').read_text(encoding='utf8'))
+                self.assertEqual(set(execution['files']), {'Phones_accelerometer'})
+                self.assertTrue(execution['files']['Phones_accelerometer']['zip_crc_verified'])
+                acquisition['activity_sha256'] = '0' * 64
+                file.write_text(json.dumps(acquisition), encoding='utf8')
+                with patch('subprocess.check_output', side_effect=[b'', 'f' * 40 + '\n']):
+                    with self.assertRaisesRegex(ValueError, 'pre-read fingerprint'):
+                        run('f' * 40)
+                with patch('subprocess.check_output', return_value=b' M changed'):
+                    with self.assertRaisesRegex(ValueError, 'clean committed tree'):
+                        run('f' * 40)
+            finally:
+                os.chdir(previous)
+
+
+if __name__ == '__main__':
+    unittest.main()
