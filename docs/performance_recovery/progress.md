@@ -1,0 +1,12 @@
+# Performance Recovery 当前状态
+
+G4暂停，USC-HAD **HOLDOUT_NOT_OPENED**。Issue #7为本线任务，PR #8是独立草稿；不合并旧PR或修改冻结成果。
+
+- P0合同提交24e82817d2f3039da0dcd36c8d1479fdb995d235，配置SHA256 `36ecf2203f0dd4c5f60cf5acb314ada38acc829588b47e4eb552ff230b4bc27c`。
+- 初版科学实现0156879916b537b5c9c70cdf3a94d7985601e311；4项合成测试、G0和push CI48023702403通过。
+- [S0源数据三步数值重放](../../artifacts/performance_recovery/numeric_replay.json)：原始数组布局导致R2表示首处分叉（6.67572e-6），标准化后3.99351e-6，第一步梯度9.68575e-8。新C连续路径与V3路径逐值一致，新路径自身重放的3步状态/梯度哈希逐位相同。只定位早期路径，未证明全部20轮分数漂移由此导致。
+- 本机UCI DSADS curl传输900秒超时、另一路urllib分块传输IncompleteRead，均未得到合法完整原包，失败元数据保留。换受控GitHub Actions环境，以同一官方URL和固定源ZIP SHA核验。
+- 作者4任务手动运行[48024339422](https://github.com/DakerDack/sdmix-domain-generalization-course/actions/runs/48024339422)执行中，尚无完整作者成绩，不可称复现成功。
+- 两库分组真实smoke/147次完整训练下一步执行，尚未完成。位置域专项须在P1后另行固定方案。
+
+所有结论将由真实结果更新；不生成个人报告/PPT。
