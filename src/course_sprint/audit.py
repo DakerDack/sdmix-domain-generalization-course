@@ -68,7 +68,7 @@ def main():
         assert abs(np.mean(cross)-diag['contrasts'][m]['cross_position_F1'])<1e-12
         summary['diagnostic'][m]={'same_position':float(np.mean(same)),'cross_position':float(np.mean(cross))}
     allowed=('artifacts/course_sprint/','configs/course_sprint/','docs/course_sprint/','src/course_sprint/','tests/course_sprint/','reports/','.github/workflows/course-sprint.yml')
-    changes=subprocess.check_output(['git','diff','708ac2a','--name-only'],text=True).splitlines()
+    changes=[p.decode('utf8') for p in subprocess.check_output(['git','diff','708ac2a','--name-only','-z']).split(b'\0') if p]
     assert all(p.startswith(allowed) for p in changes),changes
     summary.update(status='PASS_OFFLINE_RECOMPUTATION',scope='Recorded JSON and manifests only; no signal/target inference/new fits',
                    SDMix_bilateral_reliable_gain=new['SDMix_both_directions_robust'],

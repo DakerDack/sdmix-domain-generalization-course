@@ -31,3 +31,20 @@
 - D：实际文稿/PPTX/讲稿/问答、视觉QA、SHA清单；三人报告独立完成与负责人最终验收未满足前，G4不能标PASS。
 
 角色：负责人负责核心方法/B0/B1/统稿，A负责数据血缘，C负责结果统计与讲解（原阶段C执行者在旧文档称成员B，系同一角色；不改变历史分工）。HHAR暂停；PR #8不自动合并；USC-HAD继续封存。
+
+## 冲刺完成后的增量核对
+
+|要求|当前状态|新增实证或剩余工作|
+|---|---|---|
+|A一次性证据矩阵|DONE|本表及既有项目摘要；教师原文/最新通知仍待负责人确认|
+|B0作者一致性补证|DONE，parity UNKNOWN|author_parity.md；source_audit.json；官方NPY409后按预算停止|
+|B1资格与有限训练|DONE，稳健收益FAILED|8e870e0先冻结；c215a8a执行24fit/2smoke；bounded_results.md；无新增扩展或无限搜索|
+|C最终科学核验|DONE|final_scientific_audit.md；1635旧SHA及G3/新矩阵/位置诊断重算|
+|共享核验表、图、出处与复现入口|DONE|reports/shared/README.md及CSV/figure_sources.json；audit/summarize/materials/presentation入口|
+|团队12页PPTX、逐页稿、问答|DONE制作，待真人排练|reports/deliverables/SDMix团队正式汇报.pptx及PDF；9分钟稿、4–6分钟问答；逐页渲染QA完成|
+|负责人完整约6000字/10页报告|PARTIAL|已生成约6200中文字DOCX及10页Word PDF；需本人独立修改、贡献与署名确认|
+|A/C完整个人报告|MISSING正文，提纲DONE|两份独立提纲和证据索引已交付，由本人独立撰写约6000字并确认|
+|最终提交清单与文件指纹|DONE|reports/submission_manifest.md、g4_audit.md、submission_files.sha256；提交后的CI以PR10最新head核验|
+|三人身份、独立性声明、正式提交|PARTIAL待人|用户同意先占位；教师模板/截止、本人确认与负责人最终验收不能自批|
+
+因此A/B/C和D的可自动执行材料制作已经收束；**G4最终状态仍PENDING_HUMAN_AUTHORSHIP_AND_APPROVAL**，不能以技术完整性代替个人独立提交。
