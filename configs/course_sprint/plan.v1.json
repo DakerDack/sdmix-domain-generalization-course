@@ -1,0 +1,181 @@
+{
+  "version": "course-sprint-v1",
+  "issue": 9,
+  "status": "FROZEN_EXPLORATORY_NOT_G3_REPLACEMENT",
+  "base_commit": "708ac2a3132312b338694d9d1e9e72bc9dd077d0",
+  "question": "Fixed raw torso/chest six-class cross-dataset exploratory boundary; no causal isolation of position",
+  "independence": "Post-hoc already-seen DSADS/PAMAP2; not a new external blind test",
+  "source_audit_sha256": "ec9168a77d021c366cae0b582b08815dd6ef5a37c92559fa61c36bba543d1403",
+  "labels": [
+    "walking",
+    "upstairs",
+    "downstairs",
+    "sitting",
+    "standing",
+    "lying"
+  ],
+  "dsads_activity_ids": [
+    9,
+    5,
+    6,
+    1,
+    2,
+    3
+  ],
+  "pamap2_activity_ids": [
+    4,
+    12,
+    13,
+    2,
+    3,
+    1
+  ],
+  "dsads": {
+    "x_sha256": "112b5ecf74483592948de7f713381daaba9764f3356c258dfebd58f5e52729ef",
+    "y_sha256": "22f75a00e928c052efabc96d41241201bd24c1038d25bd69686e3dcf74293999",
+    "position": 0,
+    "channels": [
+      0,
+      1,
+      2
+    ],
+    "rate_hz": 25,
+    "take_half_open": [
+      0,
+      64
+    ],
+    "discard_samples_per_segment": 61,
+    "train": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6
+    ],
+    "validation": [
+      7,
+      8
+    ]
+  },
+  "pamap2": {
+    "cache_sha256": "0f6fe1653214db5f64b686c139cc4172a6fe80dd21e818aa13b1bd7b16403f27",
+    "position": "chest",
+    "rate_hz": 25,
+    "original_rate_hz": 100,
+    "window_samples": 64,
+    "train": [
+      101,
+      102,
+      103,
+      104,
+      105,
+      106
+    ],
+    "validation": [
+      107,
+      108
+    ],
+    "transform": "Read-only existing G1/recovery cache, no new filtering or remapping"
+  },
+  "training": {
+    "version": "stage-b-source-pilot-v1",
+    "status": "PREREGISTERED_SOURCE_ONLY",
+    "data_config": "configs/data/stage_a.v1.json",
+    "data_config_sha256": "650555d8a384119706b3de640bb4d1e764369fc4d6b825afd4b8467f71168e08",
+    "label_contract_sha256": "bdc3169ce38e84a3ddb17165775c2cc699e88ba5ad1dda9964200ce6dd5d1e49",
+    "directions": [
+      "uci_har_to_pamap2",
+      "pamap2_to_uci_har"
+    ],
+    "methods": [
+      "erm",
+      "mixup",
+      "sdmix",
+      "coral"
+    ],
+    "seeds": [
+      7,
+      17,
+      27
+    ],
+    "epochs": 20,
+    "batch_size": 128,
+    "learning_rate": 0.001,
+    "weight_decay": 0.0005,
+    "bottleneck": 64,
+    "alpha": 0.2,
+    "gamma": 1.0,
+    "top_k": 2,
+    "robust_quantile": 0.9,
+    "robust_shrink": 10.0,
+    "radius_momentum": 0.8,
+    "same_class_probability": 0.5,
+    "radius_update_epochs": 1,
+    "selection_split": "source_validation",
+    "selection_metric": "macro_f1",
+    "checkpoint_tie_break": "earliest_epoch",
+    "extension_selection": "per-direction best source-validation Macro-F1 of sdmix_a,sdmix_b,sdmix_ab; tie uses listed order; always retain all results",
+    "device": "cpu",
+    "threads": 2,
+    "inference_repeats": 10,
+    "target_evaluation": "NOT_ALLOWED_IN_STAGE_B",
+    "coral_weight": 1.0
+  },
+  "directions": [
+    "dsads_to_pamap2",
+    "pamap2_to_dsads"
+  ],
+  "engine_aliases": {
+    "dsads_to_pamap2": "uci_har_to_pamap2",
+    "pamap2_to_dsads": "pamap2_to_uci_har"
+  },
+  "engine_alias_scope": "Legacy training engine accepted direction names only; explicit source object and source_root prevent its data IO. Result stores real dataset and actual direction separately; never a G3 run.",
+  "normalization": "float64 mean/std of source train windows only; raw local axes retained, no target calibration",
+  "selection": "source validation pooled-window macro-F1, earliest epoch tie; fixed 20 epochs",
+  "formal_fits": 24,
+  "max_smokes": 2,
+  "smokes": [
+    [
+      "dsads_to_pamap2",
+      "erm",
+      7
+    ],
+    [
+      "pamap2_to_dsads",
+      "sdmix",
+      7
+    ]
+  ],
+  "new_extensions": [],
+  "extension_reason": "No additional independently justified mechanism; preserve previous A/B evidence instead of repeating failed model routes",
+  "target_gate": "All 24 source-only checkpoints must exist and fingerprint-match before opening any target evaluation; no target feedback to training",
+  "primary": "subject-equal six-class Macro-F1, average seeds within user; pooled F1/BA/accuracy secondary",
+  "statistics": {
+    "seeds": [
+      7,
+      17,
+      27
+    ],
+    "bootstrap_subject_resamples": 10000,
+    "bootstrap_seed": 20261209,
+    "CI": "paired subject percentile 95%; conditional on fixed three seeds, descriptive, uncorrected comparisons",
+    "comparisons": [
+      "mixup-erm",
+      "sdmix-erm",
+      "sdmix-mixup",
+      "coral-erm"
+    ],
+    "reliable_gain": "SDMix vs ERM and Mixup both directions: >=2pp primary gain, CI lower>0, >=2/3 per-seed primary gains positive, all six mean recalls>=0.20; otherwise no robust gain claim"
+  },
+  "failures": "Preserve all logs; at most one engineering-only retry per failed run, same protocol/seed/output at a new location; never tune on targets",
+  "stop": "24 complete or budget exhausted then C and D; no third dataset/search; no USC/HHAR access/PR8 merge",
+  "source_docs": {
+    "data\\raw\\pamap2\\extracted\\PAMAP2_Dataset\\DataCollectionProtocol.pdf": "8160247da55b1b89880474015d63c0f4a2caa9e79184bf8951b9adb961c163ea",
+    "data\\raw\\pamap2\\extracted\\PAMAP2_Dataset\\DescriptionOfActivities.pdf": "ad3f4375b70f6e6e4b3217db9f616ff1fde0a25655c3a520fd0cd3dc1e19f9c5",
+    "data\\raw\\pamap2\\extracted\\PAMAP2_Dataset\\PerformedActivitiesSummary.pdf": "e6404d197499a0b265126b4730258310031644fd066806efd3f73ec8d16d74a9",
+    "data\\raw\\pamap2\\extracted\\PAMAP2_Dataset\\readme.pdf": "99a0339f1d754089fc2f7f2c24f5a47888a51dc0646a8b210af60358c00da30d",
+    "data\\raw\\pamap2\\extracted\\PAMAP2_Dataset\\subjectInformation.pdf": "f26ee309f1496c615855f91a184f9a7a2a688a852e53e363a6d1a6f4db070031"
+  },
+  "audit_static_dsads_torso_magnitude_median": 9.82832145690918
+}
