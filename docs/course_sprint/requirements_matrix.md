@@ -9,7 +9,7 @@
 |25%核心|指定五库中至少两个、共同三轴六类|DONE|configs/data/stage_a.v1.json；configs/protocol.v1.json；artifacts/results/g3_v1/；正式run47784913469|UCI-HAR/PAMAP2已满足，不把HHAR当替代|
 |25%核心|运行原作者代码及至少一基线|PARTIAL|src/performance_recovery/author.py；artifacts/performance_recovery/A_formal_v1/；docs/performance_recovery/results_S1.md；run48026207971|36次作者结构基准已真实运行；原NPY归一化/排序parity UNKNOWN，B0定点补证后停止|
 |25%核心|ERM/Mixup/SDMix/CORAL统一接口|DONE|src/training/run.py；src/algorithms/；configs/experiments/stage_b_final.v2.approved.json；artifacts/results/g3_v1/|54次CNN训练、RF源CV与60目标评测；低分是科学短板，不是未执行|
-|30%扩展|具体机制、数学描述和代码|DONE|docs/method_spec.md；src/algorithms/sdmix.py；src/algorithms/pairing.py；docs/handoff_B.md|A稳健半径/B域类配对已实现，不把新增模型当必需|
+|30%扩展|具体机制、数学描述和代码|DONE|docs/method_spec.md；src/algorithms/sdmix.py中的class_radii/pair_indices；docs/handoff_B.md|A稳健半径/B域类配对已实现，不把新增模型当必需|
 |30%扩展|组件与扩展消融|DONE|artifacts/results/summary/table_main.csv；artifacts/figures/fig8_target_ablation.png；configs/experiments/stage_b_final.v2.approved.json|A/B/AB目标收益失败，必须如实说明|
 |30%扩展|可靠目标收益与科学解释|PARTIAL|docs/results_report.md；docs/performance_recovery/diagnostic_v1/results.md；artifacts/performance_recovery/diagnostic_v1/|G3严重负迁移；受控诊断支持位置相关差异，未证明仅旋转因果；B1只作一次资格判断及有界补强|
 |20%评测|双向、分组、防重叠泄漏|DONE|docs/02_data_protocol.md；tests/data/；analysis/integrity.py；artifacts/results/summary/target_manifest_*.json|保留原G3，已见目标不能再次声称盲测|
