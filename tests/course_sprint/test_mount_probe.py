@@ -1,12 +1,42 @@
+import json
 import unittest
+from pathlib import Path
 
 import numpy as np
 from scipy.spatial import cKDTree
 
-from src.course_sprint.mount_probe import correct, descriptor, metrics, reference, rotations
+from src.course_sprint.mount_probe import CONFIG, HASH, correct, descriptor, metrics, reference, rotations, sha
 
 
 class MountTests(unittest.TestCase):
+    def test_archived_paired_results(self):
+        root = Path('artifacts/course_sprint/mount_probe_v1')
+        summary = json.loads((root/'summary.json').read_text(encoding='utf8'))
+        self.assertEqual(summary['config_sha256'], sha(CONFIG))
+        self.assertEqual(summary['config_sha256'], HASH)
+        cfg = json.loads(CONFIG.read_text(encoding='utf8'))
+        self.assertEqual(set(summary['sources']), set(cfg['sources']))
+        for name, source in summary['sources'].items():
+            rows = json.loads((root/(name+'.json')).read_text(encoding='utf8'))
+            self.assertEqual(len(rows), 32)
+            for condition, count in [('clean', 1), ('discrete', 23), ('continuous', 8)]:
+                cases = [r for r in rows if r['condition'] == condition]
+                self.assertEqual(len(cases), count)
+                for method in cfg['methods']:
+                    item = source['summary'][method][condition]
+                    for arm in ['raw', 'corrected']:
+                        cm = np.array([[[r[arm][f'{method}_{s}'][u] for u in source['validation']]
+                                        for r in cases] for s in cfg['seeds']])
+                        self.assertEqual(cm.shape, (3, count, 2, 6, 6))
+                        tp = cm.diagonal(axis1=-2, axis2=-1)
+                        fn, fp = cm.sum(-1)-tp, cm.sum(-2)-tp
+                        scores = (tp/(tp+0.5*(fn+fp))).mean(axis=(1, 2, 3))
+                        np.testing.assert_allclose(scores, item[arm]['seeds'], rtol=0, atol=1e-12)
+                        self.assertAlmostEqual(scores.mean(), item[arm]['mean'])
+                        self.assertAlmostEqual(scores.std(ddof=1), item[arm]['sd'])
+                        np.testing.assert_allclose((tp/cm.sum(-1)).mean((0, 1, 2)), item[arm]['recall'])
+        self.assertFalse(summary['gate'])
+
     def test_exact_inverse_and_batch_independence(self):
         group = rotations()
         self.assertEqual(len(np.unique(group, axis=0)), 24)
