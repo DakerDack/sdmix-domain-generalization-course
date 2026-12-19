@@ -1,0 +1,23 @@
+{
+  "base": "3965726abd6117831a5a1ed6be23662c021c984d",
+  "scope": "New bounded development run after delivery. Already-seen source subjects only. Do not reopen G3, B1 cross-dataset evaluation, Diagnostic D3, HHAR or USC-HAD. Never tune on results.",
+  "hypothesis": "Temporal variation can separate classes when orientation is ambiguous. Test one complementary single-window motion classifier combined with a frozen CNN. Reduce reliance on native-axis logits smoothly outside the source training support. No search over rotations or calibration.",
+  "plan_sha256": "52824295f40f956145a8d88455ac8be9001c7705a116448e03933436b120ced2",
+  "paired_sha256": "8f4b8cd90f260a77f0aa38d7aefec876d5a295911d0ffa73784da0cb227749f5",
+  "sources": ["dsads", "pamap2"],
+  "split": "Inherit sprint subject splits, raw windows, labels, checkpoints from plan.v1. Each source trained separately. Original full validation DSADS torso 7/8 and PAM chest 107/108. Also use Diagnostic V1 cached common finite PAM windows for 107/108 only, chronological greedy nonoverlap per person and class with no count cap, identical rows for all positions. No fitting or checkpoint selection on these additional views.",
+  "paired_views": ["chest", "wrist", "ankle"],
+  "seeds": [7, 17, 27],
+  "backbones": ["erm", "mixup", "sdmix", "coral"],
+  "budget": "Exactly six new tree ensembles, one per source and seed. All models and hashes fixed before validation. No neural refit. Reuse each expert identically with all four backbones. No hyperparameter search. Preserve failures, one engineering retry with unchanged settings only if necessary.",
+  "features": "Raw SI acceleration. Preserve window mean vector and norm. Centered signal projected onto mean direction, transverse magnitude, total magnitude and three local axes. Per trace std, IQR, mean absolute increments at lags 1/4/16, centered Hann spectral fractions and peak over non-DC, normalized autocorrelations at lags 4/8/12/16/20/24/28/32. Plus 3 principal population standard deviations of centered triad. No fitted scaling or temporal context.",
+  "bands_hz": [0, 1, 2, 3, 5, 8, 12.5],
+  "forest": {"n_estimators": 256, "max_features": "sqrt", "min_samples_leaf": 2, "class_weight": "balanced", "n_jobs": 1},
+  "fusion": "d and q from mount_probe descriptor nearest source distance and leave-one-training-user-out 95% threshold. w=1/(2+(d/q)^2). w*CNN softmax + (1-w)*tree posterior. No target statistics. Controls: unchanged CNN, trees alone, fixed 0.5 fusion; all evaluated on exact same rows.",
+  "quantile": 0.95,
+  "primary": "Per-person six-class Macro-F1, average over people then three seeds, report seed sample SD, per-class recall, per-person confusions and resource cost. Only two reused validation users per source; no significance claims.",
+  "gate": "SDMix adaptive vs SDMix raw: both original validation views >=2pp gain; paired chest no worse than -2pp, wrist and ankle each >=2pp gain. For each gain require >=2/3 positive seeds and both users positive on average. All five adaptive views need every mean recall >=20%. Separately report whether adaptive exceeds trees alone and fixed fusion across all views. No advancing even if successful.",
+  "min_gain": 0.02,
+  "min_recall": 0.20,
+  "min_positive_seeds": 2
+}
