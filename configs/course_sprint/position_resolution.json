@@ -1,0 +1,23 @@
+{
+  "base": "dab46fcdae16400f448b112b969b4d6e93d22718",
+  "scope": "Final bounded assessment in previously seen PAM and DSADS development data. No new external test claim. Preserve all formal results, USC-HAD and HHAR closed. One frozen run, no model selection, no retuning.",
+  "motion_sha256": "24c07a1ba1c9eed3948448f78af0a81fad0508d8ac25b483188cb5ddc23b381e",
+  "sprint_sha256": "52824295f40f956145a8d88455ac8be9001c7705a116448e03933436b120ced2",
+  "data": "Reuse verified Recovery B PAMAP2 folds, 4 training/2 validation/2 outer. Fit only training people. CNN selection historical chest validation only. Each outer person once, exclude every sensor of outer people from fitting. Evaluate all methods on same Diagnostic V1 paired nonoverlapping rows (motion_v1, all six classes, no cap), with public per-person confusion.",
+  "positions": ["chest", "wrist", "ankle"],
+  "seeds": [7, 17, 27],
+  "cnns": ["erm", "mixup", "sdmix", "coral"],
+  "strict": "Train chest only on full S1 chest rows. Restore all 48 frozen checkpoints. Single-site trees with frozen motion_v1 features/settings. Test SDMix adaptive unchanged, trees alone, CNNs and equal fusion.",
+  "proxy": "Separate external anatomical proxy. DSADS both arms (1,2) for wrist, both legs (3,4) for ankle; first 64 samples per segment, all eight DSADS users, original sprint activity mapping, no scale adjustment. Equal tree probability mean of chest and respective proxy plus standalone proxy as control. Requires site name. No PAM wrist/ankle training in this arm. No axis equivalence assumed.",
+  "sites": {"wrist": [1,2], "ankle": [3,4]},
+  "covered": "Separate deployment alternative: one pooled forest per fold/seed, same 4 training people, all their PAM chest/wrist/ankle windows individually as 3x64 inputs, no location ID, no test-time paired streams, no cross-window calibration. Not unseen-site DG. Train support increases; not a capacity-matched algorithm claim. Compare alone and frozen adaptive SDMix fusion using chest reference. For local single-window inference only, use equal average probabilities of the 12 pooled forests; never evaluate this all-person collection on these people.",
+  "budget": "12 chest + 6 DSADS + 12 covered forest fits. No additional CNNs. Save all and verify SHA before scoring. Never retry an unfavorable run. Only resume an interrupted technical failure without overwriting fits.",
+  "statistics": "Macro-F1 per person, mean over people per seed, sample SD across seeds; each site separately. Mean six recalls across people and seeds. 10000 percentile paired subject bootstrap of seed-averaged deltas conditional on known people, fixed fits. No significance claim. Show per-person failure too.",
+  "resamples": 10000,
+  "bootstrap_seed": 20261209,
+  "decision": "Strict primary motion_v1 adaptive vs raw SDMix. Alternative proxy mean and covered standalone judged separately. Both limb sites each require >=2pp gain, positive CI lower and >=2 positive seeds, >=20% every mean recall, mean F1 >=70%; require no zero-recall class for any person after averaging seeds. Covered also requires chest F1 and recalls at same absolute floors. Additional 70% and individual zero screens are project diagnostic criteria, not teacher requirements. Failure cannot be reversed by a different arm.",
+  "min_delta": 0.02,
+  "min_f1": 0.70,
+  "min_recall": 0.20,
+  "min_positive": 2
+}
