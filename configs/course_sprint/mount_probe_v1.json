@@ -1,0 +1,22 @@
+{
+  "base": "c8599be60010a684d7b739c7938785616e13bd55",
+  "scope": "Source validation only. Post-delivery stress test. No cross-dataset inference, no training, no target feedback or change to course claims.",
+  "plan_sha256": "52824295f40f956145a8d88455ac8be9001c7705a116448e03933436b120ced2",
+  "sources": ["dsads", "pamap2"],
+  "methods": ["erm", "mixup", "sdmix", "coral"],
+  "seeds": [7, 17, 27],
+  "budget": "24 archived weights. Replay each clean source validation confusion exactly before comparison. One correction, no fitting neural models or tuning. Stop after all three conditions or failed integrity.",
+  "hypothesis": "Native axes are not interchangeable. A window outside training support may be returned to a plausible device frame without flattening gravity, accessing other validation windows, or changing CNN weights.",
+  "input": "Inherit each source's train and validation subjects and windows from plan.v1.json. No pairing across datasets. Per-window raw SI mean concatenated with all entries of symmetric covariance square root (population, both in m/s^2).",
+  "correction": "Use Euclidean nearest train descriptor distance. Keep identity within pooled leave-one-training-person-out 95th percentile. Otherwise minimize distance over 24 proper signed permutations including identity, identity first on ties, then lexicographic permutation/signs. No label or temporal context at prediction.",
+  "quantile": 0.95,
+  "conditions": ["clean", "all 23 nonidentity proper signed permutations", "8 independent Haar SO(3) rotations from scipy Rotation.random with numpy default_rng"],
+  "continuous_count": 8,
+  "rotation_seed": 20261209,
+  "primary": "Six-class macro F1, equal average of user x rotation scores within each seed, then mean and sample SD of three seeds. Report recall, confusion, correction frequency and costs. Same two validation users per source as checkpoint selection; no independent CI.",
+  "gate": "For SDMix on EACH source: clean loss <=2pp, both stress means gain >=2pp against unchanged inference with >=2 positive seeds each and all six stress recalls >=20% each. Other models descriptive paired controls. No independent test or follow-on tuning even on success.",
+  "min_gain": 0.02,
+  "max_clean_loss": 0.02,
+  "min_recall": 0.20,
+  "min_positive_seeds": 2
+}
