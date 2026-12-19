@@ -1,14 +1,54 @@
 import json
+from pathlib import Path
 import unittest
 
 import numpy as np
+from sklearn.metrics import precision_recall_fscore_support
 
-from src.course_sprint.motion import CONFIG, cnn_weight, features, summarize
+from src.course_sprint.motion import CONFIG, HASH, cnn_weight, features, sha, summarize
 
 
 class MotionTests(unittest.TestCase):
     def setUp(self):
         self.cfg = json.loads(CONFIG.read_text(encoding='utf8'))
+
+    def test_public_confusions_independently_reproduce_all_scores(self):
+        root = Path('artifacts/course_sprint/motion_v1')
+        report = json.loads((root/'summary.json').read_text(encoding='utf8'))
+        evidence = json.loads((root/'models.json').read_text(encoding='utf8'))
+        self.assertEqual(evidence['config_sha256'], HASH)
+        self.assertEqual(sha(CONFIG), HASH)
+        self.assertEqual(set(report), {'dsads_native', 'pamap2_native', 'pamap2_chest',
+                                       'pamap2_wrist', 'pamap2_ankle'})
+        support = None
+        for name, record in report.items():
+            view = json.loads((root/(name+'.json')).read_text(encoding='utf8'))
+            if not name.endswith('_native'):
+                if support is None:
+                    support = (view['windows'], view['y_sha256'])
+                self.assertEqual((view['windows'], view['y_sha256']), support)
+            self.assertEqual(len(record['scores']), 13)
+            for method, item in record['scores'].items():
+                per_seed, recalls = [], []
+                for seed in self.cfg['seeds']:
+                    matrices = view['seeds'][str(seed)]['confusions'][method]
+                    self.assertEqual(set(matrices), set(item['people']))
+                    self.assertEqual(len(matrices), 2)
+                    scores = []
+                    for user, cm in matrices.items():
+                        self.assertNotIn(user, evidence['models'][name.split('_')[0]]['train'])
+                        actual, predicted = np.indices((6, 6)).reshape(2, -1)
+                        _, r, f1, _ = precision_recall_fscore_support(
+                            actual, predicted, sample_weight=np.ravel(cm), zero_division=0)
+                        scores.append(f1.mean())
+                        recalls.append(r)
+                    per_seed.append(scores)
+                np.testing.assert_allclose(np.mean(per_seed, axis=1), item['seeds'])
+                np.testing.assert_allclose(np.mean(per_seed, axis=0), list(item['people'].values()))
+                self.assertAlmostEqual(np.mean(per_seed), item['mean'])
+                self.assertAlmostEqual(np.std(np.mean(per_seed, axis=1), ddof=1), item['sd'])
+                np.testing.assert_allclose(np.mean(recalls, axis=0), item['recall'])
+            self.assertEqual(record['gate'], name not in {'pamap2_wrist', 'pamap2_ankle'})
 
     def test_features_use_one_window_and_preserve_static_orientation(self):
         x = np.zeros((3, 3, 64))
