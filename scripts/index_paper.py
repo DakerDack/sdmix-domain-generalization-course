@@ -27,6 +27,8 @@ for line in text[12].splitlines():
     if not matches:
         continue
     src, target = line[:matches[0].start()].strip().rsplit(" ",1)
+    if src == "AVG all":
+        dataset = "all_person"
     names = methods if table == 4 else methods[:7]+["SDMix"]
     assert len(matches)==len(names)
     for name,match in zip(names,matches):
