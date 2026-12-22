@@ -20,7 +20,8 @@ def execute(job):
     if p.exists() or log.exists():
         raise RuntimeError("Inspect interrupted job "+key(job))
     with log.open("x") as f:
-        subprocess.run([sys.executable,"-m","src.replay_v3",*map(str,job)],stdout=f,
+        module="src.replay_fast" if job[0]=="position" and "--fast" in sys.argv else "src.replay_v3"
+        subprocess.run([sys.executable,"-m",module,*map(str,job)],stdout=f,
                        stderr=subprocess.STDOUT,check=True)
 
 
