@@ -20,6 +20,20 @@ def digest(b):
     return hashlib.sha256(b).hexdigest()
 
 
+def gpu_signature(z,jobs,sig):
+    if "a10_results/environment.json" not in z.namelist():
+        return None
+    env = json.loads(z.read("a10_results/environment.json"))
+    code = Path("scripts/usc68_a10.py").read_bytes()
+    if (z.read("a10_results/usc68_a10.py")!=code or env["script"]!=digest(code)
+        or env["signature"]!=sig or env["torch"]!="2.10.0+cu128"
+        or env["device"]!="NVIDIA A10" or env["cpu_env"]!=digest(z.read("results/environment.json"))
+        or env["jobs"]!=[j["id"] for j in jobs if j["method"]=="GILE"]
+        or env["policy"]!="GILE from epoch 1, CPU partial runs excluded"):
+        raise ValueError("GILE GPU provenance mismatch")
+    return env["script"]
+
+
 def validate(z):
     sig = runner.sha(manifest)
     if z.read("SHA256SUMS")!=manifest.read_bytes() or len(set(z.namelist()))!=len(z.namelist()):
@@ -37,10 +51,17 @@ def validate(z):
     env = json.loads(z.read("results/environment.json"))
     if env["signature"]!=sig or env["arch"]!="x86_64" or env["torch"]!="2.8.0+cpu":
         raise ValueError("Unexpected training environment")
+    gpu = gpu_signature(z,jobs,sig)
     for j in jobs:
         prefix = f"results/{j['id']}/"
         row = json.loads(z.read(prefix+"train.json"))
         trace = row["trace"]
+        if row.get("gpu_script")!=(gpu if j["method"]=="GILE" else None):
+            raise ValueError("Wrong device assignment "+j["id"])
+        if gpu and j["method"]=="GILE":
+            history = [json.loads(s)[0] for s in z.read(prefix+"progress.jsonl").splitlines()]
+            if history!=trace or row["parameters"]!=2136584:
+                raise ValueError("GPU log mismatch "+j["id"])
         n = j["updates"]
         step = n//100 if j["method"]=="GILE" else 100
         if (row["job"]!=j or row["signature"]!=sig or
