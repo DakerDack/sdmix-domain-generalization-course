@@ -1,6 +1,8 @@
 # AGENTS.md — SDMix 项目 Codex 执行规则
 
-**必须先读 README、docs/00_project_charter.md、docs/02_data_protocol.md、docs/05_quality_gates.md，再读当前 tasks/stage_*.md。**
+**当前为 G4 个人定稿与团队答辩。** 先读 README、docs/00_project_charter.md、docs/02_data_protocol.md、docs/05_quality_gates.md，再读[本轮交接单](reports/handoff/README.md)。旧 tasks/stage_A、B、C 和研究计划仅供查证。技术研发已经结束，禁止自动训练、重新评测或推送 main。
+
+成员要求“继续、改报告、准备提交”时，先确认数据成员 A、项目负责人或评测成员 C（章程成员 B）。已明确角色就直接按交接单执行。只在本机 private/ 下操作本人副本，已有个人稿优先，不能用仓库样稿覆盖。先列出本人要写的段落、表 41 待确认项和依据，保留未知项，严禁代认贡献或把草稿标为可提交。个人资料、报告定稿和压缩包不上传。
 
 ## 不可违反的边界
 1. 一次只执行当前阶段；未经 G1 不得进入 B，未经 G2 不得进入 C。
