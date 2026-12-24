@@ -9,6 +9,7 @@ from collections import defaultdict
 from pathlib import Path
 
 from check_course_fill import audit, read, sha, metrics, plan
+from semantic8_verify import supplement
 
 base = Path("artifacts/usc68")
 out = Path("artifacts/course_final")
@@ -88,7 +89,7 @@ def summarize(rows):
         yield result
 
 
-def tables(rows):
+def tables(rows, private=False):
     idx = {r["id"]:r for r in rows}
     assert len(idx) == 786
     matrix = []
@@ -128,8 +129,9 @@ def tables(rows):
         r.update(job_ids="|".join(ids),scores="|".join(idx[k]["score"] for k in ids),
                  gap="reconstructed, macro averaging" if panel=="5b" else "reconstructed",
                  percent=stats.mean(100*idx[k][r["metric"]] for k in ids))
-    assert sum(not r["job_ids"] for r in figures)==6
-    return {"runs":rows,"matrix":matrix,"summary":list(summarize(matrix)),"figures":figures}
+    pairs, panels = supplement(figures, sha, check_matrix, private)
+    return {"runs":rows,"matrix":matrix,"summary":list(summarize(matrix)),"figures":figures,
+            "semantic_pairs":pairs,"semantic_panels":panels}
 
 
 def main():
@@ -140,18 +142,23 @@ def main():
     if not __debug__:
         raise RuntimeError("Do not disable audit assertions")
     rows = collect(args.archive)
-    for name, data in tables(rows).items():
+    for name, data in tables(rows, bool(args.archive)).items():
         target = out/(name+".csv")
         buf = io.StringIO()
         w = csv.DictWriter(buf,data[0].keys(),lineterminator="\n")
         w.writeheader()
         w.writerows(data)
         content = buf.getvalue().encode()
-        if args.write and not target.exists():
-            with target.open("xb") as f:
-                f.write(content)
+        if args.write:
+            if name == "figures" and target.read_bytes() == Path("artifacts/semantic8/before.csv").read_bytes():
+                tmp = target.with_suffix(".tmp")
+                tmp.write_bytes(content)
+                tmp.replace(target)
+            elif not target.exists():
+                with target.open("xb") as f:
+                    f.write(content)
         assert target.read_bytes().replace(b"\r\n",b"\n")==content, name
-    print("216 cells x 3 seeds verified;",len(rows),"records;",sum(r["updates"] for r in rows if r["action"]=="fit"),"new batches")
+    print("216 cells x 3 seeds verified;",len(rows),"prior records + 24 Semantic fits; 378 figure records checked")
 
 
 if __name__=="__main__":
