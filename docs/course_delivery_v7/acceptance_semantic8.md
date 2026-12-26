@@ -1,5 +1,7 @@
 # 第 07 题课程验收记录
 
+> 本页记录图 8 消融完成时的材料版本。当前答辩请使用[12 页正式版及验收记录](acceptance_12.md)，个人定稿见[三人本人待办](../../reports/handoff/本人待办.md)。
+
 本轮[实验快照](https://github.com/DakerDack/sdmix-domain-generalization-course/commit/7a8ac1fcecf5b7e20cc82c58532c509983ab1757)为 7a8ac1fcecf5b7e20cc82c58532c509983ab1757。原[验收记录](acceptance.md)仅反映单独语义消融前的状态。
 
 **结论为技术归档通过，个人正式提交待确认。** 原论文主表全部具备三种子近似重建。整篇论文的严格复现尚未完成。无新盲测，无 G3 替换，无 V8 搜索。
