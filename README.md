@@ -3,7 +3,7 @@
 > 《智能网络与计算》大作业，指南题目 **07｜语义判别 Mixup 的跨域活动识别**。
 > **当前进入 G4 个人定稿与团队答辩。** G3 已完成，图 8d、8e 已补齐，技术工作已结束。三位成员从 [成员与 AI 交接单](reports/handoff/README.md) 进入，按本人角色选择 Word 审阅稿、证据和答辩页。个人文字及实际分工仍须独立完成和确认。
 >
-> 请使用 `codex/course-delivery-v7` 分支。可直接告诉 AI「我是数据成员 A，请按 reports/handoff/README.md 帮我核对个人报告」，按需换成项目负责人或评测成员 C。最新[实验核验](docs/course_fill/semantic8_results.md)和[交付验收](docs/course_delivery_v7/acceptance_semantic8.md)优先于早期进度说明。
+> 请使用 `codex/course-delivery-v7` 分支。可直接告诉 AI「我是数据成员 A，请按 reports/handoff/README.md 帮我核对个人报告」，按需换成项目负责人或评测成员 C。请以[最新验收](docs/course_delivery_v7/acceptance_12.md)和[统一复现指南](docs/course_delivery_v7/reproduction.md)为准。查看[论文近似复现](docs/course_fill/semantic8_results.md)、[少样本微调](docs/course_delivery_v7/fewshot_results.md)及[目标无标签对齐](docs/course_delivery_v7/target_coral_results.md)时，请与原 G3 分开比较。
 
 公开仓库：[交付分支](https://github.com/DakerDack/sdmix-domain-generalization-course/tree/codex/course-delivery-v7)。G0 检查、真实发布与失败记录见 [`docs/g0_acceptance.md`](docs/g0_acceptance.md)。
 
