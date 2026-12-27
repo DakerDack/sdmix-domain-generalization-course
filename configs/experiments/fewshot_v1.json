@@ -1,0 +1,30 @@
+{
+  "study": "fewshot_v1",
+  "scope": "retrospective supervised target adaptation, separate from G3",
+  "base_commit": "739c3cadc5069235aa072c2f794382a905ebe665",
+  "release": "configs/experiments/stage_b_final.v2.approved.json",
+  "release_sha256": "9e95c468cdecf7e0ee3ba80af5309fa8d5b4ab24ccdc6131355cbb430a526264",
+  "methods": ["erm","mixup","coral","sdmix"],
+  "seeds": [7,17,27],
+  "directions": ["uci_har_to_pamap2","pamap2_to_uci_har"],
+  "query_subjects": {
+    "pamap2": ["pamap2:106","pamap2:107"],
+    "uci_har": ["uci_har:2","uci_har:4","uci_har:9","uci_har:10","uci_har:12","uci_har:13","uci_har:18","uci_har:20","uci_har:24"]
+  },
+  "query_windows": {"pamap2":1749,"uci_har":2947},
+  "support_partition":"G1 training subjects in the destination dataset",
+  "support_order":"SHA256 of fs1|subject_id then fs1|subject_id|label|source_file|raw_start, ascending",
+  "shots_per_class":[0,1,5],
+  "parameters":"classifier only",
+  "optimizer":"Adam",
+  "steps":20,
+  "lr":0.001,
+  "weight_decay":0.0005,
+  "batch":"all support",
+  "loss":"cross_entropy",
+  "selection":"last update, no target validation",
+  "normalization":"source checkpoint only, BN.eval()",
+  "ece_bins":15,
+  "primary":"macro_f1",
+  "secondary":["balanced_accuracy","accuracy","ece","class_recall","confusion","adapt_seconds"]
+}
