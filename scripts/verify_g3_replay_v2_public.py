@@ -20,7 +20,20 @@ def main():
         expected,name=line.split('  ',1);file=(P/name).resolve()
         assert file.is_relative_to(P.resolve()) and file.is_file() and sha(file)==expected,name
     plan=read(P/'plan.json');assert sha(P/'plan.json')==read(P/'plan.sha256.json')['sha256']
-    for name,expected in plan['code_sha256'].items():assert sha(ROOT/name)==expected,name
+    compatibility={row['path']:row for row in read(P/'source_checkout_compatibility.json')}
+    core={row['path'] for row in read(ROOT/'configs/experiments/stage_b_final.v2.approved.json')['code']}
+    for name,expected in plan['code_sha256'].items():
+        if sha(ROOT/name)==expected:continue
+        row=compatibility[name]
+        assert name not in core and not name.startswith('experiments/g3_replay_v2/')
+        assert row['frozen_worktree_sha256']==expected and row['used_by_G3_training'] is False
+        content=(ROOT/name).read_bytes()
+        assert sha(ROOT/name)==row['git_lf_sha256']
+        restored=bytearray(content)
+        for position in reversed(row['lf_byte_offsets_requiring_CR']):
+            assert restored[position]==10
+            restored[position:position]=b'\r'
+        assert hashlib.sha256(restored).hexdigest()==expected
     for name,expected in plan['input_config_sha256'].items():assert sha(ROOT/name)==expected,name
     histories={};n=0
     for job in plan['jobs']:

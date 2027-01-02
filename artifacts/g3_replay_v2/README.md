@@ -17,3 +17,5 @@ python -B scripts/verify_g3_replay_v2_public.py
 ```
 
 原G3的正式结果保持不变；这批结果不更新或替换历史G3。来源是同一冻结G1数据；目标NPZ的4个ZIP操作系统标志字节差异已确认为纯容器差异，见[target_container_diagnosis.json](target_container_diagnosis.json)和[诊断入口](../../experiments/g3_replay_v2/diagnose_container.py)。
+
+冻结计划额外记录了未参与本轮的历史研究代码。实际Git快照核查发现其中2个文件的本机CRLF与Git LF不同；[逐文件兼容表](source_checkout_compatibility.json)保存两种SHA并证明只差换行。公开核验只对该非G3运行文件接受这项已固定转换；G3实际代码、配置及新训练入口仍要求原SHA精确匹配。没有修改历史源码或冻结计划。
