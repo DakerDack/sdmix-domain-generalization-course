@@ -1,5 +1,7 @@
 # 第 07 题统一复现指南
 
+提交包当前核验入口见[提交源码说明](../../提交源码说明.md)。一键核对使用 `python -X utf8 -B delivery/verify_submission.py`；它同时覆盖最后的 20/50 轮配对实验。下文报告表号为团队共享审阅稿编号，个人报告按表题定位。
+
 ## 先用提交包核对数字
 
 解压本人候选包，进入“项目源码”。用 Python 3.12 或 3.13 正常模式执行。只需要标准库，无需账号、Git、原始数据或模型。建议在干净的解压目录执行，框架检查会遍历目录内所有 Markdown 链接。
@@ -16,7 +18,7 @@ python -B scripts/verify_delivery.py
 |作者方法和原文有多接近|[主表逐格矩阵](../../artifacts/course_final/matrix.csv)按 table、data、target、method、seed 查找。acc 是比例，paper_pct 与 delta_pp 分别为百分数和百分点。图 5–10 见[逐图记录](../../artifacts/course_final/figures.csv)。报告表 35–37 是完整预算，前面的百步结果只说明早期筛查|
 |纯源训练能否迁移|[G3 主表](../../artifacts/results/summary/table_main.csv)、[类别](../../artifacts/results/summary/table_per_class.csv)、[资源](../../artifacts/results/summary/table_resources.csv)。报告表 17–18、PPT 8–10。正式口径使用目标库全体人|
 |只调分类层是否有用|[FS1 表 42–43](fewshot_results.md)和 [FS1 明细](../../artifacts/fewshot_v1/summary.csv)。每类 0/1/5 窗，三档对同一批人计分|
-|用未标注的新设备数据做对齐如何|[TC1 表 44–45](target_coral_results.md)和 [TC1 明细](../../artifacts/target_coral_v1/summary.csv)。每个编码器配两个重新拟合的分类器，种子逐一配对。只在这两个条件内部算差。PPT 第 11 页上下两组分别说明 FS1 和 TC1|
+|用未标注的新设备数据做对齐如何|[TC1 表 44–45](target_coral_results.md)和 [TC1 明细](../../artifacts/target_coral_v1/summary.csv)。每个编码器配两个重新拟合的分类器，种子逐一配对。只在这两个条件内部算差。正式 PPT 第 12 页分别说明 FS1 和 TC1|
 
 若从 GitHub 获取，[交付分支](https://github.com/DakerDack/sdmix-domain-generalization-course/tree/codex/course-delivery-v7)须保留完整历史。已经有提交包可跳过导出。下列命令从新目录开始，不覆盖已有成果。
 
@@ -24,12 +26,12 @@ python -B scripts/verify_delivery.py
 git clone --branch codex/course-delivery-v7 --single-branch https://github.com/DakerDack/sdmix-domain-generalization-course.git SDMix-review
 cd SDMix-review
 git rev-parse HEAD
-python -B reports/handoff/export_tc1.py
-cd private/项目源码-TC1
+python -B reports/handoff/export_replay_v2.py
+# 导出目录按实际 Commit 命名；此处仍在 Git 克隆根目录复核
 python -B scripts/verify_delivery.py
 ```
 
-源码清单分三层。历史快照 7a8ac1f 对应“课程源码校验.sha256”，后续增量为 FS1.sha256、TC1.sha256。使用本指南优先于原包“先读我”中的早期复核步骤。训练需要 Git 元数据、外部数据及独立实验目录。以下是重建操作说明，日常核查到此即可。
+历史源码清单分三层：7a8ac1f 对应“课程源码校验.sha256”，后续为 FS1.sha256、TC1.sha256。本提交包的最终完整清单为 SOURCE.sha256，导出提交见 SOURCE_COMMIT.txt，科学基线与说明增量见提交源码说明。Git 克隆导出器仅导出对应已提交快照，使用命令输出的实际目录名。使用本指南优先于原包“先读我”中的早期复核步骤。训练需要 Git 元数据、外部数据及独立实验目录。以下是重建操作说明，日常核查到此即可。
 
 ## 版本与环境
 
@@ -43,6 +45,8 @@ python -B scripts/verify_delivery.py
 云端主存和显存是当时资源页规格。日志中的空闲量、平台规格与进程峰值是三个不同量。历史设备未记录项不能用当前机器代填。分类参数量、实际适配耗时和计时起止见上表所链结果。不同平台的执行速度及种子波动分别解释。
 
 ## 获取数据和恢复环境
+
+Windows 下运行下列合成单元测试前先设置 `$env:PYTHONUTF8='1'` 与 `$env:PYTHONIOENCODING='utf-8'`，使父子进程使用一致编码。G0 Git 测试和训练 provenance 需要真正的 Git 工作区。50 轮历史源码的两个换行差异可由本包 `delivery/prepare_replay_snapshot.py` 在新副本按原指纹恢复，详见提交说明；恢复工具本身不训练，也不补装外部资源。
 
 按来源页面的当前条款及原始包说明使用。历史文件指纹用于发现版本差异，不得为了匹配数量删掉不利样本。
 

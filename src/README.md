@@ -1,5 +1,11 @@
-# 源码状态
+# 源码状态与入口
 
-**阶段 A 已实现并完成独立复现，G1 已获负责人正式批准（2026-12-04），冻结版本为 `g1-data-v1`。** `src/data/` 提供真实数据获取、审计与源域加载，`src/baselines/` 提供源域 Random Forest。阶段 B 已实现 ERM/Mixup/SDMix、稳健半径与域/类别配对扩展及统一训练/冻结推理接口，源域预实验已运行，G2 待审核；正式目标评测为 **NOT RUN**。入口见 [A 交接](../docs/handoff_A.md)、[G1 验收](../docs/g1_acceptance.md)和 [B 交接](../docs/handoff_B.md)。
+当前为课程报告定稿和交付。G1 数据协议、G2 算法配置与 G3 正式双向评测已经完成；论文主表及图 8d/8e 补全、FS1、TC1 和 G3 Replay V2 的 24 次 50 轮有限对照均已有归档。技术实验已经收官。
 
-阶段 A 在 `src/data/`、`src/baselines/` 开发；阶段 B 在 `src/models/`、`src/algorithms/`、`src/training/` 开发；阶段 C 只调用冻结接口运行正式实验。
+- `src/data/`、`src/baselines/`：按用户分组的数据处理、训练集统计量和传统基线。
+- `src/models/`、`src/algorithms/`、`src/training/`：课程模型、SDMix、组件及扩展、源训练和冻结推理接口。
+- `analysis/`：正式评分、统计与适配对照；论文重建入口及扩展研究另按各批次配置保存。
+
+先读[提交源码说明](../提交源码说明.md)和[统一复现指南](../docs/course_delivery_v7/reproduction.md)。离线复算不需要原始数据、Git 或模型；完整训练的依赖和外部资源分别列明。
+
+正式课程结果见[阶段 C 交接](../docs/handoff_C.md)。原作者近似复现、课程正式实验与扩展结果分别报告；旧阶段 B 说明中的“待审核”是当时状态，当前批准配置为 `configs/experiments/stage_b_final.v2.approved.json`。
