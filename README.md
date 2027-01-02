@@ -1,7 +1,7 @@
 # SDMix 跨域活动识别：研究复现与扩展（课程大作业）
 
 > 《智能网络与计算》大作业，指南题目 **07｜语义判别 Mixup 的跨域活动识别**。
-> **当前进入 G4 个人定稿与团队答辩。** G3 已完成，图 8d、8e 已补齐，技术工作已结束。三位成员从 [成员与 AI 交接单](reports/handoff/README.md) 进入，按本人角色选择 Word 审阅稿、证据和答辩页。个人文字及实际分工仍须独立完成和确认。
+> **当前为 G4 报告定稿，负责人已确认答辩完成。** G3、图8d/8e及最后一次[20/50轮有限预算对照](docs/course_delivery_v7/replay_v2_results.md)已完成，技术工作结束，不再启动训练。三位成员从[成员与AI交接单](reports/handoff/README.md)领取增补后的35页Word审阅稿。原G3正式结果和已汇报PPT保持不变，个人文字及实际分工仍须独立完成和确认。
 >
 > 请使用 `codex/course-delivery-v7` 分支。可直接告诉 AI「我是数据成员 A，请按 reports/handoff/README.md 帮我核对个人报告」，按需换成项目负责人或评测成员 C。请以[最新验收](docs/course_delivery_v7/acceptance_12.md)和[统一复现指南](docs/course_delivery_v7/reproduction.md)为准。查看[论文近似复现](docs/course_fill/semantic8_results.md)、[少样本微调](docs/course_delivery_v7/fewshot_results.md)及[目标无标签对齐](docs/course_delivery_v7/target_coral_results.md)时，请与原 G3 分开比较。
 
